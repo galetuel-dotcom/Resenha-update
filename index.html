@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Resenha Fighters</title>
+<meta name="claude:search" content="Jogo de luta 2D estilo stickman com heróis voadores, habilidades, transformações, chefes, modo história, infinito e conquistas. Tela escura com controles de toque.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#07070c}
+#root{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;overflow:auto;box-sizing:border-box;color:#eee;font:16px system-ui,sans-serif;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+@media(orientation:portrait){#root{width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);padding:0 env(safe-area-inset-bottom) 0 env(safe-area-inset-top)}}
+h1{font:900 32px Impact,sans-serif;color:#32a041;text-shadow:3px 3px #cd191e;margin:8px}
+button{background:#181824;color:#fff;border:2px solid #32a041;border-radius:10px;padding:9px;font:700 14px system-ui;margin:4px}
+.col button{display:block;width:240px;margin:5px auto}
+.two{display:grid;grid-template-columns:1fr 1fr;max-width:660px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:6px;max-width:760px;margin:auto;padding:8px}.grid button{min-height:112px;background-color:#111827;background-size:cover;background-position:center;border:2px solid #3188e8;border-radius:12px;font-weight:900}
+#game{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden}
+canvas{width:100%;height:100%;object-fit:contain;display:block;touch-action:none}
+#joy{position:absolute;left:14px;bottom:14px;width:120px;height:120px;border-radius:50%;background:#1c1c2bbb;border:2px solid #777;touch-action:none}
+#knob{position:absolute;width:50px;height:50px;border-radius:50%;background:#32a041;left:35px;top:35px;pointer-events:none}
+#btns{position:absolute;right:6px;bottom:6px;width:222px;display:flex;flex-wrap:wrap-reverse;justify-content:flex-end}
+#btns button{width:66px;height:66px;border-radius:50%;font-size:11px;padding:2px;margin:3px;background:#181824cc;touch-action:none}
+#quit{position:absolute;top:2px;left:45%;padding:4px 10px;font-size:12px}
+</style></head><body><div id="root"><div id="ui"></div>
+<div id="game" hidden><canvas id="c" width="1600" height="900"></canvas><div id="pad"><div id="joy"><div id="knob"></div></div><div id="btns"></div></div><button id="quit">✕ Menu</button></div></div>
+<script>
+const $=s=>document.querySelector(s),X=$('#c').getContext('2d'),R=Math.random;X.scale(2,2);
+let save={xp:0,ach:{},story:0,som:1};try{Object.assign(save,JSON.parse(localStorage.rf||'{}'))}catch(e){}
+const put=()=>{try{localStorage.rf=JSON.stringify(save)}catch(e){}},lvl=()=>1+Math.floor(save.xp/100);
+let ac;function snd(f,d=.1,t='square'){if(!save.som)return;try{ac=ac||new AudioContext();ac.resume();let o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f/2,ac.currentTime+d);g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+/* nome:[vida,cor da camisa,pele,cabelo,cor cabelo,extras,skills,transformação] */
+
+// Artes conceituais dos lutadores: ilustrações fictícias geradas por IA pelo ChatGPT. Cenários: artes ilustrativas do projeto.
+const RF_ASSET_BASE='assets/';
+const RF_BG={'IFCE':'cenarios/IFCE.jpg','Acesso IFCE':'cenarios/Acesso_IFCE.jpg','Pátio':'cenarios/Patio.jpg','Laboratório':'cenarios/Laboratorio.jpg','Corredor':'cenarios/Corredor.jpg','Sala de aula':'cenarios/Sala_de_aula.jpg','Quadra':'cenarios/Quadra.jpg','Piscina':'cenarios/Piscina.jpg','Mata-Galinha':'cenarios/Mata_Galinha.jpg','Mata-Galinha à noite':'cenarios/Mata_Galinha_Noite.jpg','Favela':'cenarios/Favela.jpg','Rua':'cenarios/Rua.jpg','Arena Final':'cenarios/Arena_Final.jpg'};
+const RF_IMG={}; Object.entries(RF_BG).forEach(([k,v])=>{let im=new Image();im.src=RF_ASSET_BASE+v;RF_IMG[k]=im});
+const RF_CHAR={'Carioca':'Carioca.webp','Yago':'Yago.webp','Renatin':'Renatin.webp','Davi':'Davi.webp','Ruanzinho':'Ruanzinho.webp','Nicolas':'Nicolas.webp','Julião':'Juliao.webp','Gleison':'Gleison.webp','Sofia Steiger':'Sofia_Steiger.webp','Pindoretama':'Pindoretama.webp','JP Duarte':'JP_Duarte.webp','Dominique':'Dominique.webp','Finin':'Finin.webp','Samuel':'Samuel.webp','Saulo':'Saulo.webp','Tiro Certo':'Tiro_Certo.webp','Capudão':'Capudao.webp','Vinícius':'Vinicius.webp','Danilo Nobre':'Danilo_Nobre.webp','Otávio':'Otavio_Tigrezo.webp','Pedrin':'Pedin.webp'};
+
+const W='#f1c7a3',M='#a9714b',P='#1c120c',L='#f2d465';
+const C={
+Carioca:[200,'#172b59','#a9714b','cacho','#17100d','',['off','ak','duo'],'Resenha Off'],
+Renatin:[200,'#172b59','#a9714b','cacho','#17100d','',['sup','charme'],'Resenha Off Supremo'],
+Yago:[200,'#172b59','#a9714b','curto','#17100d','',['off','bola'],'OGAY'],
+Davi:[200,'#fff','#a9714b','curto','#21160f','barba',['off','falta'],'Faltei o semestre'],
+Ruanzinho:[200,'#172b59','#a9714b','curto','#21160f','',['off','cura'],'Amor Supremo'],
+Nicolas:[200,'#c52b2b','#a9714b','cacho','#17100d','oculos',['off','corte'],'Triple Ice'],
+'Julião':[200,'#172b59','#a9714b','curto','#17100d','',['off','sec'],'Tricampeão da SEC'],
+Gleison:[200,'#c52b2b','#a9714b','longo','#17100d','cava',['off','rima','basquete'],'Cremozinho'],
+'Sofia Steiger':[200,'#e6b51e','#f0c59c','tranca','#c88b42','',['sup','corte'],'Resenha Off Supremo'],
+Pindoretama:[200,'#171717','#c98d68','longo','#17100d','',['off','textao'],'Resenha Off'],
+'JP Duarte':[200,'#eee','#d39a70','baguncado','#65452f','',['soco'],'Sem evolução'],
+Dominique:[200,'#171717','#c98d68','cacheado','#17100d','',['off','girassol'],'Primavera'],
+Finin:[200,'#eee','#c98d68','curto','#17100d','fino',['off','esquivao'],'Booyah'],
+Saulo:[200,'#e5bd19','#b77b55','cacheado','#17100d','oculos barba',['off','muralha'],'Paredão'],
+Samuel:[200,'#171717','#edc39e','lado','#17100d','oculos',['off','trai'],'Galetão'],
+'Tiro Certo':[40,'#171717','#edc39e','ondulado','#17100d','',['tiro','reflexo'],'Sem evolução'],
+'Danilo Nobre':[200,'#e5bd19','#d39a70','curto','#51402f','oculos',['rejeita'],'Coordenação'],
+Capudão:[200,'#171717','#edc39e','liso','#51402f','oculos',['off','granada'],'Capa 3'],
+Vinícius:[200,'#eee','#b77b55','cacheado','#17100d','oculos',['off','rima'],'Gênio da Resenha'],
+Otávio:[200,'#171717','#b77b55','cacheado','#17100d','oculos',['soco','bola'],'Tigrezo'],
+Pedrin:[200,'#eee','#b77b55','cacheado','#17100d','',['off','biblia','rolar'],'Louvor']};
+/* skill:[botão,recarga s,descrição] */
+const S={soco:['Soco',.45],esq:['Esquiva',.5],off:['👻 Resenha off',30,'fica invisível 4s'],sup:['👻 Off Supremo',40,'invisível 10s'],ak:['AK-47',20,'rajada de 3s'],duo:['Chamar as duas',60,'Geovana e Karoline ajudam'],charme:['Lábia',18,'deixa o rival bobo por 2s'],bola:['Chute',3,'bola potente'],falta:['Faltei aula',12,'some, cura e surge atrás'],cura:['Cura do amor',18,'recupera 35'],corte:['Cortada',4,'bola de vôlei veloz'],sec:['3 SECs',5,'atira 3 troféus'],rima:['Rima',10,'onda sonora que atordoa'],basquete:['Enterrada',5,'bola que quica'],textao:['Textão',9,'mensagens que atordoam'],agua:['Jato',7,'água empurra'],prancha:['Prancha',6,'arremessa prancha'],biblia:['Versículos',5,'papéis com versículos'],rolar:['Bolar',9,'rola pra cima'],girassol:['Girassol',4,'três girassóis'],esquivao:['Liso demais',14,'intocável 3s'],muralha:['Defesaça',14,'pega e devolve tudo 3s'],meleca:['Meleca',14,'paralisa 2,5s'],granada:['Granada',8,'pode explodir nele mesmo'],carrinho:['Carrinho',7,'investida'],trai:['Traição',60,'finge morrer e cura 30+30'],tiro:['Tiro',5,'40 de vida e 40 de escudo'],reflexo:['Reflexo',10,'desvia de tudo por 5s'],rejeita:['REJEITADO',12,'anula ataques 3s; cancela resenha off']};
+const U={Carioca:['AK-47 e reforço','⚡'],Renatin:['Lábia Suprema','💫'],Yago:['Superchute','⚽'],Davi:['FalteI o ano','📚'],Ruanzinho:['Amor Supremo','💘'],Nicolas:['Triple Ice','🏐'],'Julião':['Tricampeão da SEC','🏆'],Gleison:['Cremosada','🎵'],'Sofia Steiger':['Ace Triplo','🏐'],Pindoretama:['Chuva de Áudios','📱'],'JP Duarte':['Estratégia','♟️'],Dominique:['Primavera','🌻'],Finin:['Só Capa','🎯'],Saulo:['Paredão','🥅'],Samuel:['Galetão','🔥'],'Tiro Certo':['Mira Final','💥'],'Danilo Nobre':['Negado','📋'],Capudão:['Capa 3','💥'],Vinícius:['Gênio da Resenha','🧠'],Otávio:['Grito do Tigre','🐯'],Pedrin:['Louvor','🎸']};
+S.ult=['★ Especial',12];
+function ring(x,y){for(let i=0;i<24;i++)T.push({t:'✦',x,y,col:'#ffd54a',l:.5,vx:Math.cos(i/4)*260,vy:Math.sin(i/4)*260})}
+let F=[],B=[],T=[],G=null,keys={},J={x:0,y:0},run=0;
+function mk(n,x,me,mult=1){let c=C[n],b=me?1+Math.min(lvl()-1,15)*.01:1;return{n,c,x,y:330,vx:0,vy:0,face:x<400?1:-1,hp:c[0]*b*mult,sh:c[0]*b*mult,max:c[0]*b*mult,dm:b,cd:{duo:0},inv:0,safe:0,ref:0,stun:0,slow:0,boost:0,wall:0,atk:0,me,trans:0,walk:0,sk:['soco',...(n=='Tiro Certo'?[]:['esq']),...c[6]]}}
+const say=(t,x,y,col='#fff')=>T.push({t,x,y,col,l:1.2});
+const foe=f=>F.find(o=>o!=f&&!o.owner&&!f.owner)||f.foe;
+function hurt(o,d,by,both){if(o.hp<=0||o.safe>0||o.ref>0)return say('DESVIOU',o.x,o.y-90,'#6cf');
+if(o.n=='Finin'&&R()<.3)return say('liso!',o.x,o.y-90);
+if(by){d*=by.dm*(by.trans?1.2:1);if(by.n=='Finin')d*=.65;if(by.n=='Julião'&&o.n=='Carioca'){d*=.75;say('inveja…',by.x,by.y-90,'#8f8')}if(by.n=='Carioca'&&o.n=='Pindoretama')d*=.8}
+if(both){o.sh=Math.max(0,o.sh-d);o.hp-=d}else{let a=Math.min(o.sh,d);o.sh-=a;o.hp-=d-a}
+if(o.me)G.hit=1;if(both)ring(o.x,o.y-40);say('-'+Math.round(d),o.x,o.y-80,'#f66');for(let i=0;i<6;i++)T.push({t:'•',x:o.x,y:o.y-40,col:'#fc3',l:.3,vx:R()*300-150,vy:R()*300-150});snd(150,.12,'sawtooth')}
+function shot(f,o,k,d,sp,extra={}){let a=Math.atan2(o.y-f.y,o.x-f.x)+(extra.a||0);B.push({x:f.x+f.face*25,y:f.y-45,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,k,d,f,l:3,...extra})}
+function minion(f,name,hp,d,col){let m={owner:f,c:col&&[0,col,M,'longo',P,name=='Karoline'?'gordo':''],walk:0,face:1,n:name,x:f.x+R()*80-40,y:f.y-R()*60,hp,sh:0,d,col,cool:1,safe:0,ref:0,dm:1};F.push(m)}
+function use(f,k){let o=foe(f);if(!G||G.say||f.stun>0||f.cd[k]>0||!o)return;f.cd[k]=S[k][1];let dist=Math.hypot(o.x-f.x,o.y-f.y);f.atk=.25;
+if(k!='soco'&&k!='esq'&&f.me)say(S[k][0],f.x,f.y-110,'#ff6');snd(k=='tiro'?900:k=='soco'?220:500,.15);
+switch(k){
+case'soco':if(dist<75){hurt(o,f.trans?11:8,f);o.vx+=f.face*200;if(f.n=='Tiro Certo'){o.stun=o.down=.8;say('DERRUBOU',o.x,o.y-100)}}break;
+case'esq':f.vx=(J.x&&f.me?Math.sign(J.x):-f.face)*650;f.safe=.3;break;
+case'off':case'sup':if(F.some(p=>p.n=='Danilo Nobre'&&p!=f)){say('TE ACHEI!',f.x,f.y-100,'#f44');break}f.inv=k=='sup'?10:4;break;
+case'ak':f.ak=3;for(let i=0;i<15;i++)setTimeout(()=>{if(run&&F.includes(f)){shot(f,foe(f),'•',3,800,{a:R()*.16-.08});snd(300,.05)}},i*200);break;
+case'duo':minion(f,'Geovanna',25,4,'#16a5a5');minion(f,'Karoline',25,4,'#e0457b');break;
+case'charme':if(dist<260){o.stun=2;say('💘',o.x,o.y-100)}break;
+case'bola':shot(f,o,'⚽',18,560);break;
+case'falta':say('cadê o Davi?',f.x,f.y-90);f.safe=1.5;f.inv=1.5;f.x=Math.max(40,Math.min(760,o.x-o.face*60));f.y=o.y;f.hp=Math.min(f.max,f.hp+15);break;
+case'cura':f.hp=Math.min(f.max,f.hp+35);say('💚 +35',f.x,f.y-90,'#6f6');break;
+case'corte':shot(f,o,'🏐',15,700);break;
+case'sec':[-.18,0,.18].forEach(a=>shot(f,o,'🏆',9,520,{a}));break;
+case'rima':shot(f,o,'🎵',12,380,{stun:1.2});say('rima na batida, tu vai na caída',f.x,f.y-130);break;
+case'basquete':shot(f,o,'🏀',17,420,{g:600,a:-.5*f.face});break;
+case'textao':shot(f,o,'💬',12,420,{stun:1});break;
+case'agua':[-.1,0,.1].forEach(a=>shot(f,o,'💧',6,500,{a,push:350}));break;
+case'prancha':shot(f,o,'🏄',17,460);break;
+case'biblia':shot(f,o,'📜',13,430);say(R()<.5?'“Cristo é o caminho, a verdade e a vida”':'“Cristo é a verdadeira felicidade”',400,60);break;
+case'rolar':f.roll=.8;f.vx=f.face*600;break;
+case'carrinho':f.roll=.45;f.vx=f.face*700;break;
+case'girassol':[-.2,0,.2].forEach(a=>shot(f,o,'🌻',7,450,{a}));break;
+case'esquivao':f.ref=3;break;
+case'muralha':f.wall=3;break;
+case'meleca':shot(f,o,'🟢',6,450,{stun:2.5});break;
+case'granada':if(R()<.4){say('explodiu nele!',f.x,f.y-90);hurt(f,12)}else shot(f,o,'💣',25,380,{g:500,a:-.4*f.face});break;
+case'trai':say('MORREU?...',f.x,f.y-100,'#aaa');f.hp+=30;f.sh+=30;f.boost=8;break;
+case'tiro':shot(f,o,'tiro',40,1100,{both:1,a:R()<.9?0:.3});G.shake=.25;break;
+case'reflexo':f.ref=5;break;
+case'ult':for(let i=-3;i<=3;i++)shot(f,o,U[f.n][1],7,520,{a:i*.14,stun:f.n=='Dominique'?.6:0});say(U[f.n][0]+'!',f.x,f.y-135,'#fd3');ring(f.x,f.y-40);G.shake=.3;break;case'rejeita':f.wall=3;say('NEGADO!',f.x,f.y-100,'#f44')}}
+function trans(f){if(!f||f.trans||!G)return;f.trans=1;f.sk.push('ult');f.me&&btn('ult');ring(f.x,f.y-40);let n=f.n=='Samuel'?30:20;f.max+=n;f.hp+=n;f.sh+=n;say(f.c[7]+'!',f.x,f.y-130,'#f55');G.shake=.5;snd(80,.8,'sawtooth');if(f.n=='Samuel')f.gal=2}
+/* luta */
+const maps={IFCE:['#8fd0f0','#32a041'],Pátio:['#8fd0f0','#32a041'],Laboratório:['#263b56','#243a52'],Corredor:['#6b7890','#48546a'],'Sala de aula':['#8b9aa9','#45566b'],Quadra:['#87b7d8','#287b50'],Piscina:['#7ecbff','#2a8fd8'],'Mata-Galinha':['#f0a860','#8a5a2b'],Favela:['#3b2a55','#555'],Rua:['#c5b4a1','#555'],Praia:['#ffc58a','#e8cf8a'],'Arena Final':['#161322','#4a2537'],'Acesso IFCE':['#f0a76c','#555'],'Mata-Galinha à noite':['#121a35','#44334a']};
+function box(x,y,w,h,c){X.fillStyle=c;X.fillRect(x,y,w,h)}
+function txt(t,x,y,s=16,c='#fff'){X.font='bold '+s+'px system-ui';X.textAlign='center';X.lineWidth=3;X.strokeStyle='#000';X.strokeText(t,x,y);X.fillStyle=c;X.fillText(t,x,y)}
+function bg(m){let im=RF_IMG[m]; if(im&&im.complete&&im.naturalWidth){X.drawImage(im,0,0,800,450);return;} let [a,b]=maps[m],g=X.createLinearGradient(0,0,0,350);g.addColorStop(0,a);g.addColorStop(1,'#eee');box(0,0,800,450,g);
+if(m=='IFCE'){box(120,130,560,240,'#eee');box(120,130,560,45,'#32a041');box(120,175,560,8,'#cd191e');for(let x=145;x<660;x+=75)for(let y of[200,265])box(x,y,45,40,'#356');box(365,300,70,70,'#cd191e');txt('IFCE',400,163,34);txt('INSTITUTO FEDERAL DO CEARÁ',400,196,13);box(398,300,4,70,'#fff');box(60,90,5,280,'#777');box(65,90,50,34,'#32a041');box(65,90,12,11,'#cd191e');txt('🌳',60,362,70);txt('🌳',735,362,90);txt('SEC',690,362,24,'#fd3');for(let i=0;i<3;i++)txt('☁️',(Date.now()/60+i*300)%900-50,60+i*18,40)}
+if(m=='Favela')for(let i=0;i<22;i++){let x=i%11*75,y=190+(i>10?80:0)+i*37%40;box(x,y,70,370-y,['#c65','#da4','#59a','#7a6'][i%4]);box(x+20,y+20,20,20,'#fe9')}
+if(m=='Praia'){box(0,270,800,100,'#1c9ad6');txt('🌴',80,360,110);txt('🌴',720,360,90);txt('☀️',650,90,60)}
+if(m=='Piscina'){box(0,300,800,70,'#eee');for(let x=0;x<800;x+=50)box(x,300,2,70,'#9bd')}
+if(m=='Mata-Galinha'){for(let x=0;x<800;x+=90)txt('🌳',x,340,80);box(370,260,8,110,'#642');box(290,220,170,55,'#a0703c');txt('MATA-GALINHA',375,255,20);txt('🐔',180,362,30)}
+if(m=='Pátio'){box(0,290,800,80,'#aaa');box(160,120,480,180,'#ddd');txt('IFCE',400,185,42,'#278a45');for(let x=0;x<800;x+=100)txt('🌳',x,315,48)}
+if(m=='Laboratório'){box(70,130,660,210,'#25364c');for(let x=100;x<700;x+=145){box(x,245,115,12,'#704f3a');box(x+25,175,65,55,'#111');box(x+30,180,55,43,'#4a9ac5');box(x+45,258,25,75,'#27384a');}txt('LABORATÓRIO DE INFORMÁTICA',400,100,22)}
+if(m=='Corredor'||m=='Sala de aula'){for(let x=40;x<780;x+=150){box(x,100,110,250,'#a9b6c3');box(x+12,120,85,95,'#4b7895');box(x+12,230,85,90,'#d8dce2')}txt('IFCE',400,80,24)}
+if(m=='Quadra'){box(0,125,800,245,'#27824e');box(40,145,720,205,'#eee');box(400,145,3,205,'#eee');X.beginPath();X.arc(400,247,55,0,7);X.strokeStyle='#fff';X.lineWidth=3;X.stroke();box(30,210,6,70,'#fff');box(764,210,6,70,'#fff')}
+if(m=='Rua'){for(let x=0;x<800;x+=150){box(x,170,115,200,['#a76d56','#c29a6b','#6b7786'][x/150%3|0]);box(x+15,195,25,35,'#344');box(x+65,195,25,35,'#344')}box(0,350,800,20,'#555')}
+if(m=='Arena Final'){for(let x=0;x<800;x+=90){box(x,80,65,290,'#33283c');txt('🔥',x+30,125,35)}txt('ARENA FINAL',400,70,30,'#ff5555')}
+box(0,370,800,80,b);for(let x=(Date.now()/40)%40-40;x<800;x+=40)box(x,m=='Piscina'?395:372,20,3,'#fff5')}
+function draw(f){if(f.owner&&!f.c){txt('🐔',f.x,f.y,40);return}
+let [,sh,skin,hair,hc,ex]=f.c,t=Date.now()/90,s=Math.sin(f.walk)*14,fat=ex.includes('gordo'),thin=ex.includes('fino');
+X.save();X.translate(f.x,f.y);X.globalAlpha=f.inv>0?(f.me?.3:.04):1;
+X.fillStyle='#0004';X.beginPath();X.ellipse(0,370-f.y,25,6,0,0,7);X.fill();
+if(f.trans){X.shadowColor=f.n=='Samuel'?'#d02030':'gold';X.shadowBlur=35;X.strokeStyle=X.shadowColor;X.lineWidth=3;X.beginPath();X.ellipse(0,-35,35+Math.sin(t)*4,62+Math.cos(t)*4,0,0,7);X.stroke()}
+if(f.down>0){X.translate(0,-8);X.rotate(-1.4*f.face)}if(f.roll>0){X.translate(0,-30);X.rotate(t*f.face);X.translate(0,30)}
+X.scale(f.face,1);let w=fat?15:thin?4:8,a=f.atk>0;
+line(P,w,[0,-25,-8-s/2,-12,-10-s,4],[0,-25,8+s/2,-12,10+s,4]);
+line(sh,fat?28:thin?7:15,[0,-58,0,-25]);
+line(skin,w-1,[0,-52,-14,-40+s/3,-18,-26],[0,-52,a?22:14,a?-52:-40-s/3,a?40:20,a?-52:-30]);ball(-18,-26,4,skin);ball(a?42:20,a?-52:-30,a?7:4,skin);ball(-10-s,4,5,'#111');ball(10+s,4,5,'#111');if(f.n=='Carioca'){if(f.ak>0){box(14,-56,40,6,'#222');box(28,-52,6,14,'#6b3e1a')}else line('#222',5,[-14,-62,-2,-26])}
+if(hair=='pistola'){box(-14,-92,38,16,'#555');box(-12,-80,14,20,'#333');box(20,-89,8,6,'#000')}else{
+if(hair=='longo'||ex.includes('longo'))box(-17,-82,18,f.n=='Sofia Steiger'?48:36,hc);
+ball(0,-74,15,skin);X.fillStyle=hc;X.beginPath();X.arc(0,-77,16,Math.PI,0);X.fill();
+if(hair=='cacho')for(let i=-12;i<14;i+=8)ball(i,-89,6,hc);
+if(hair=='cuia')box(-16,-80,32,5,hc);if(hair=='liso')box(-16,-80,14,14,hc);
+if(hair=='lado'){box(-4,-90,23,9,hc)}if(hair=='topete')ball(9,-92,8,hc);
+if(hair=='meio'){box(-17,-82,8,18,hc);if(!f.trans)box(9,-82,8,18,hc)}
+if(ex.includes('barba')){box(-6,-67,19,8,P)}if(ex.includes('cava')){box(2,-67,12,2,P);box(6,-62,5,5,P)}
+if(ex.includes('espinha')){ball(3,-69,1.5,'#c55');ball(11,-72,1.5,'#c55')}
+ball(8,-75,2,'#000');if(ex.includes('oculos')){X.strokeStyle='#000';X.lineWidth=1.5;f.n=='Davi'?(X.beginPath(),X.arc(8,-75,6,0,7),X.stroke()):X.strokeRect(2,-78,13,6)}}
+X.restore();if(!(f.inv>0)||f.me){txt((f.gal?'Galetão':f.trans&&f.n=='Yago'?'OGAY':f.trans&&f.n=='Gleison'?'Cremosinho':f.n),f.x,f.y-102,12,f.me?'#7f7':'#f88');if(f.stun>0)txt('💫',f.x,f.y-118,18)}}
+function ball(x,y,r,c){X.fillStyle=c;X.beginPath();X.arc(x,y,r,0,7);X.fill()}
+function line(c,w,...ps){X.strokeStyle=c;X.lineWidth=w;X.lineCap=X.lineJoin='round';ps.forEach(p=>{X.beginPath();X.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)X.lineTo(p[i],p[i+1]);X.stroke()})}
+function step(d){let [me]=F;
+for(let f of [...F]){f.safe-=d;f.ref-=d;if(f.owner){let o=foe(f.owner);let a=Math.atan2(o.y-f.y,o.x-f.x);f.x+=Math.cos(a)*110*d;f.y+=Math.sin(a)*110*d;f.cool-=d;f.walk+=d*8;f.face=o.x>f.x?1:-1;if(f.cool<0&&Math.hypot(o.x-f.x,o.y-f.y)<50){hurt(o,f.d,f);f.cool=1}continue}
+let o=foe(f);for(let k in f.cd)f.cd[k]-=d*(f.boost>0?1.2:1);for(let k of['inv','stun','boost','wall','atk','roll','ak','down'])f[k]-=d;
+let sp=230*(f.boost>0?1.2:1)*(f.trans?1.1:1);
+if(f.n=='Pedrin')sp*=.75;if(o.n=='Danilo Nobre')sp*=.8;if(f.n=='Renatin'&&o.n=='Sofia Steiger')sp*=.7;if(f.n=='Sofia Steiger'&&o.n=='Renatin')sp*=.85;if(f.n=='Carioca'&&o.n=='Pindoretama')sp*=.75;
+if(f.n=='Samuel'&&!f.gal&&o.n=='Dominique'&&Math.abs(o.x-f.x)<250)sp*=.55;
+let ix=0,iy=0;if(f.me){ix=J.x+(!!keys.d||!!keys.arrowright)-(!!keys.a||!!keys.arrowleft);iy=J.y+(!!keys.s||!!keys.arrowdown)-(!!keys.w||!!keys.arrowup)}
+else{let ranged=f.sk.length>3||f.n=='Tiro Certo',dx=o.x-f.x,want=f.n=='Tiro Certo'?300:ranged&&f.ai%6<3?220:55;f.ai=(f.ai||0)+d;ix=Math.abs(dx)>want?Math.sign(dx):Math.abs(dx)<want-40?-Math.sign(dx):0;iy=Math.sign(o.y-f.y)*.6;sp*=G.diff==1?.5:G.diff==2?.7:.82;if(o.inv>0){ix=Math.sin(f.ai*2);iy=0}
+if(R()<d*[0,.7,1.4,2.2][G.diff]){let c=f.sk.filter(k=>!(f.cd[k]>0)&&k!='esq'&&(k!='soco'||Math.abs(dx)<75));if(c.length)use(f,c[R()*c.length|0])}
+if(f.hp<f.max*.5&&G.diff>1)trans(f)}
+if(f.stun>0)ix=iy=0;if(!(f.roll>0)){f.vx+=(ix*sp-f.vx)*Math.min(1,d*9);f.vy+=(iy*sp-f.vy)*Math.min(1,d*9)}else if(Math.hypot(o.x-f.x,o.y-f.y)<50){hurt(o,20,f);f.roll=0}
+f.x=Math.max(30,Math.min(770,f.x+f.vx*d));f.y=Math.max(130,Math.min(365,f.y+f.vy*d));f.walk+=Math.abs(f.vx)*d/14;if(!(f.roll>0))f.face=o.x>f.x?1:-1;
+if(f.inv>0&&Math.abs(f.vx)>40&&R()<.25)T.push({t:'●',x:f.x,y:f.y,col:'#2227',l:.6});
+if(f.gal){f.gal-=d;if(f.gal<=0){f.gal=30;for(let i=0;i<3;i++)minion(f,'Galinha',20,5)}}}
+for(let b of B){b.l-=d;b.vy+=(b.g||0)*d;b.x+=b.vx*d;b.y+=b.vy*d;
+for(let o of F){if(o==b.f||o.owner==b.f||o==b.f.owner||o.hp<=0||Math.abs(o.x-b.x)>24||Math.abs(o.y-40-b.y)>48)continue;
+if(o.wall>0){b.f=o;b.vx*=-1;b.vy*=-1;say('devolvido!',o.x,o.y-90);break}
+if(o.n=='Saulo'){let r=R();if(r<.66){say(r<.33?'AGARROU!':'DEVOLVEU!',o.x,o.y-90,'#6f6');if(r<.33)b.l=0;else{b.f=o;b.vx*=-1;b.vy*=-1}break}}
+let was=o.ref>0||o.safe>0;hurt(o,b.d,b.f,b.both);if(!was&&!o.owner){if(b.stun)o.stun=b.stun;if(b.push)o.vx+=Math.sign(b.vx)*b.push}b.l=0;break}}
+B=B.filter(b=>b.l>0&&b.x>-20&&b.x<820);F=F.filter((f,i)=>i<2||f.hp>0&&f.owner);
+for(let t of T){t.l-=d;t.x+=(t.vx||0)*d;t.y+=(t.vy??-30)*d}T=T.filter(t=>t.l>0)}
+function render(){X.save();if(G.shake>0){G.shake-=.016;X.translate(R()*10-5,R()*10-5)}bg(G.map);F.forEach(draw);
+for(let b of B)if(b.k=='tiro'){X.shadowColor='#fa0';X.shadowBlur=25;line('#f80',10,[b.x-b.vx*.08,b.y-b.vy*.08,b.x,b.y]);line('#fff',4,[b.x-b.vx*.05,b.y-b.vy*.05,b.x,b.y]);X.shadowBlur=0}else txt(b.k,b.x,b.y,b.k=='•'?20:28,'#fd3');
+T.forEach(t=>txt(t.t,t.x,t.y,t.t.length>30?14:17,t.col));
+F.slice(0,2).forEach((f,i)=>{let x=i?490:20;box(x,12,290,14,'#000a');box(x,12,290*Math.max(0,f.hp)/f.max,14,'#e33');box(x,30,290,8,'#000a');box(x,30,290*Math.max(0,f.sh)/f.max,8,'#3bf');txt(f.n+' '+Math.max(0,Math.ceil(f.hp)),x+145,53,14)});X.restore()}
+function hud(){let f=F[0];[...$('#btns').children].forEach(b=>{let k=b.dataset.k,c=f.cd[k];b.textContent=k=='t'?(f.trans?'Evoluído':'⚡ Evoluir'):S[k][0]+(c>.6?' '+Math.ceil(c):'');b.style.opacity=(k=='t'?f.trans:c>0)?.45:1})}
+function btn(k){let e=document.createElement('button');e.dataset.k=k;e.onpointerdown=()=>k=='t'?trans(F[0]):use(F[0],k);$('#btns').append(e)}
+function fight(me,en,map,diff,done,mid){let a=mk(me,150,1),b=mk(en,650,0,en=='Danilo Nobre'?1.1:1);a.foe=b;b.foe=a;F=[a,b];B=[];T=[];G={map,diff,done,shake:0,hit:0,mid};$('#pad').hidden=false;$('#c').onpointerdown=()=>{if(G&&G.say){G.say.shift();if(!G.say.length)G.say=0}};
+$('#ui').innerHTML='';$('#game').hidden=false;$('#btns').innerHTML='';[...a.sk,'t'].forEach(btn);
+let last=performance.now(),id=++run;(function loop(n){if(id!=run)return;let d=Math.min(.033,(n-last)/1000||0);last=n;if(G.mid&&b.hp<b.max/2){G.say=[...G.mid];G.mid=0}if(G.say){render();bubble(G.say[0]);return requestAnimationFrame(loop)}step(d);render();hud();
+if(a.hp<=0||b.hp<=0){run++;let win=a.hp>0;if(win){save.xp+=50*diff;ach('v1');if(diff==3)ach('dif');if(!G.hit)ach('int');if(b.gal!=null)ach('gal');if(b.n=='Danilo Nobre')ach('dan');if(lvl()>=10)ach('n10');if(a.hp<10)ach('fio');if(diff==3&&a.n=='Capudão')ach('cap')}put();snd(win?700:100,.6);let g=run;setTimeout(()=>run==g&&done(win),900);txt(win?'VITÓRIA!':'DERROTA',400,230,70,win?'#5f5':'#f55');return}requestAnimationFrame(loop)})(last)}
+/* telas */
+const A={v1:'Primeiro sangue: vença uma luta',dif:'Casca grossa: vença no difícil',int:'Intocável: vença sem levar dano',gal:'Canja de galinha: derrote o Galetão',dan:'Sem suspensão: derrote Danilo Nobre',inf:'Lenda do IFCE: zere o infinito',his:'Fim da resenha: zere a história',n10:'Veterano: chegue ao nível 10',fio:'Por um fio: vença com menos de 10 de vida',cap:'Milagre: vença no difícil com o Capudão'};
+function ach(k){save.ach[k]=1;put()}
+function screen(h,list){run++;G=null;$('#game').hidden=true;$('#root').scrollTop=0;$('#ui').innerHTML=h+'<div></div>';let d=$('#ui').lastChild;list.forEach(([t,fn])=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{snd(440);fn()};d.append(b)});return d}
+function menu(){screen(`<h1>RESENHA FIGHTERS</h1><p style="max-width:680px;margin:6px auto;color:#b8c4d8;font-size:12px">Jogo de ficção. Ilustrações dos lutadores geradas por IA pelo ChatGPT; não retratam pessoas reais.</p>Nível ${lvl()} (${save.xp} XP)`,[['Jogar',modos],['Sobre a obra',sobre],['Conquistas',()=>screen('<h1>Conquistas</h1>'+Object.entries(A).map(([k,v])=>`<p>${save.ach[k]?'🏆':'🔒'} ${v}</p>`).join(''),[['Voltar',menu]])],['Opções',opts],['Sair',()=>screen('<h1>Até a próxima!</h1>',[['Voltar',menu]])]]).className='col'}
+function sobre(){screen(`<h1>Sobre o RESENHA FIGHTERS</h1>
+<div style="max-width:760px;margin:12px auto;padding:16px;background:#111827;border:1px solid #32a041;border-radius:12px;text-align:left;line-height:1.55">
+<p><b>Obra de ficção e entretenimento.</b></p>
+<p>Todos os lutadores apresentados neste jogo são personagens fictícios. As ilustrações dos personagens foram geradas pelo ChatGPT com inteligência artificial, a partir das orientações criativas do projeto. Elas não são fotografias, retratos nem representações visuais de pessoas reais.</p>
+<p>Os nomes funcionam como identificadores dos personagens dentro do universo fictício de RESENHA FIGHTERS. Diálogos, rivalidades, poderes, relações e acontecimentos pertencem à narrativa do jogo e não devem ser interpretados como afirmações sobre pessoas fora da obra.</p>
+<p>Os cenários também são artes ilustrativas produzidas para ambientar o jogo.</p>
+</div>`,[['Voltar',menu]]).className='col'}
+function opts(){screen('<h1>Opções</h1>',[['Som: '+(save.som?'ligado':'desligado'),()=>{save.som^=1;put();opts()}],['Voltar',menu]]).className='col'}
+function modos(){screen('<h1>Modo</h1>',[['1v1',()=>screen('<h1>Dificuldade</h1>',[['Fácil',()=>pick(n=>duel(n,1))],['Médio',()=>pick(n=>duel(n,2))],['Difícil',()=>pick(n=>duel(n,3))],['Voltar',modos]]).className='col'],['Infinito',()=>pick(inf)],['História',chapters],['Voltar',menu]]).className='col'}
+const one=a=>a[R()*a.length|0],map=()=>one(Object.keys(maps));
+const pool={1:['Carioca','Renatin','Yago','Davi','Ruanzinho','Nicolas','Julião','Gleison','Sofia Steiger','Pindoretama','JP Duarte','Dominique','Finin','Saulo','Samuel','Tiro Certo','Danilo Nobre','Capudão','Vinícius','Otávio','Pedrin'],2:['Nicolas','Julião','Gleison','Sofia Steiger','Pindoretama','JP Duarte','Dominique','Finin','Saulo','Vinícius','Otávio'],3:['Samuel','Tiro Certo','Danilo Nobre','Gleison','Capudão']};
+function pick(go,hist){if(hist)return go();let d=screen('<h1>Escolha</h1><p id="info">Toque para ver os poderes</p>',[]);d.className='grid';let sel;
+Object.keys(C).forEach(n=>{let b=document.createElement('button');b.textContent=n;let ci=RF_CHAR[n];if(ci){b.style.backgroundImage=`linear-gradient(0deg,#090d18ee,#090d1844),url('assets/personagens/${ci}')`;b.style.backgroundSize='cover';b.style.backgroundPosition='center 22%';b.style.minHeight='112px';b.style.color='#fff';b.style.textShadow='0 2px 4px #000';}b.onclick=()=>{sel=n;$('#info').innerHTML=`<b>${n}</b>: ${C[n][6].map(k=>S[k][0]+' ('+S[k][2]+')').join(', ')}. Evolução: ${C[n][7]}<br>`;let g=document.createElement('button');g.textContent='Lutar com '+n;g.onclick=()=>go(n);$('#info').append(g);$('#info').scrollIntoView()};d.append(b)});let v=document.createElement('button');v.textContent='Voltar';v.onclick=modos;d.append(v)}
+function end(t,again){screen(`<h1>${t}</h1>`,[['Continuar',again],['Menu',menu]]).className='col'}
+function duel(n,df){fight(n,one(pool[df].filter(x=>x!=n)),map(),df,w=>end(w?'Vitória!':'Derrota',()=>duel(n,df)))}
+function inf(n,i=0){let list=['Capudão','Yago','Nicolas','Tiro Certo','Samuel'];fight(n,list[i],i==5?'IFCE':map(),i<2?1:i<4?2:3,w=>{if(!w)return end('Caiu na luta '+(i+1),()=>inf(n));if(i==5){ach('inf');return end('Você zerou o infinito!',menu)}end('Luta '+(i+1)+' vencida',()=>inf(n,i+1))})}
+const story=[
+['A resenha começa','IFCE','Carioca','Pindoretama',1,['Narrador|A semana de integração começa no IFCE. E alguém espalhou um áudio que pode acabar com a paz do campus.', 'Carioca|Eu só queria pegar a chave do laboratório e resolver isso.', 'Pindoretama|A chave, o laboratório e as meninas. Tu sempre tem uma explicação.', 'Pedrin|Antes da confusão, vamos respirar.', 'Carioca|Respirar eu respiro. Agora quero saber quem inventou esse áudio.'],['Pindoretama|Se quer provar que não fez nada, vai ter que me vencer.'],['Narrador|A luta não resolve o mistério, mas revela que o áudio foi gravado perto do laboratório.']],
+['A chave do laboratório','Laboratório','Carioca','Julião',1,['Julião|Engraçado. Tu tem a chave e eu, tricampeão da SEC, tenho que pedir autorização.', 'Carioca|A chave é emprestada. O laboratório não é meu.', 'Julião|Então abre a porta e deixa eu procurar.', 'Renatin|Se tiver alguém escondido aí, eu não vi nada.'],['Julião|Três medalhas não me deram acesso. Hoje eu vou conseguir.'],['Narrador|No computador há um arquivo de áudio editado e um registro de acesso.']],
+['O celular desaparecido','Pátio','Renatin','Sofia Steiger',2,['Sofia|Renatin, tu estava perto do laboratório ontem.', 'Renatin|Eu estava estudando.', 'JP Duarte|Estudando ou tentando impressionar alguém?', 'Sofia|Mostra o celular e acaba a conversa.'],['Renatin|Eu não vou entregar um aparelho que nem é meu.'],['Narrador|O celular foi visto na rua de acesso à favela.']],
+['Rimas na comunidade','Favela','Yago','Gleison',2,['Yago|Gleison, manda a localização do Nicolas.', 'Gleison|Só dou a pista se tu acompanhar o ritmo.', 'Yago|Eu acompanho no drible.', 'Gleison|Então tenta acompanhar essa rima.'],['Gleison|Minha rima te desequilibra mais que marcação dupla.'],['Narrador|Nicolas passou por ali carregando um pendrive.']],
+['A falta que faz','Corredor','Davi','Danilo Nobre',3,['Danilo Nobre|Davi, tua frequência está uma tragédia. E agora está investigando áudio?', 'Davi|Coordenador, hoje eu vim. Isso já é uma evolução.', 'Danilo Nobre|Justificativa parcialmente aceita.', 'Finin|Se precisar correr, eu corro. Só não prometo ganhar.'],['Danilo Nobre|Aqui ninguém usa poder para escapar de responsabilidade.'],['Narrador|A câmera do corredor mostra Samuel entrando no laboratório depois do expediente.']],
+['A quadra tem testemunhas','Quadra','Finin','Saulo',2,['Finin|Eu sou bom no futsal. O problema é o resto do time.', 'Saulo|Eu defendo. Às vezes.', 'Yago|Vocês precisam escolher se querem perder no Free Fire ou no futebol.', 'Finin|Hoje eu vou provar que sei finalizar.'],['Saulo|Se passar por mim, eu agarro. Ou devolvo.'],['Narrador|A bola bate na câmera e revela uma imagem de Samuel com o pendrive.']],
+['O arquivo oculto','Sala de aula','Vinícius','Capudão',2,['Vinícius|O áudio tem cortes. Alguém juntou vozes de dias diferentes.', 'Capudão|Eu posso ajudar.', 'Vinícius|Da última vez tu apagou o arquivo errado.', 'Capudão|Foi uma estratégia avançada.'],['Vinícius|Vou te mostrar que lógica vence força bruta.'],['Narrador|O arquivo foi enviado de uma rede próxima à piscina.']],
+['Mira na piscina','Piscina','JP Duarte','Tiro Certo',3,['Tiro Certo|Ninguém passa sem explicar o que procura.', 'JP Duarte|Só quero o pendrive.', 'Tiro Certo|Eu não erro o alvo.', 'JP Duarte|Todo mundo erra alguma coisa.'],['Tiro Certo|Então tenta desviar.'],['Narrador|O pendrive não está ali. Há apenas uma mensagem: Mata-Galinha.']],
+['A mensagem de Dominique','Rua','Dominique','Nicolas',2,['Dominique|Samuel anda estranho desde que a gente terminou.', 'Nicolas|Tu acha que ele está por trás disso?', 'Dominique|Eu não vou defender ele. Mas também não vou acusar sem prova.', 'Nicolas|Então vamos encontrar a prova.'],['Dominique|Não confunde gentileza com perdão.'],['Narrador|Dominique entrega uma foto do pendrive nas mãos de Samuel.']],
+['O passado de Samuel','Mata-Galinha','Samuel','Gleison',3,['Gleison|Tu está escondendo alguma coisa, Samuel.', 'Samuel|Eu só cansei de ser figurante na resenha dos outros.', 'Gleison|Isso não justifica armar contra os amigos.', 'Samuel|Eu sei. Mas agora já começou.'],['Samuel|Se querem respostas, vençam primeiro.'],['Narrador|Samuel foge antes de explicar o motivo.']],
+['A pista de Karoline','Laboratório','Carioca','Nicolas',2,['Narrador|Capítulo 11: A pista de Karoline. A investigação chega a uma nova etapa.', 'Carioca|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Nicolas|Então vem. Hoje ninguém vai fugir da conversa.', 'Carioca|Depois dessa luta, tu vai contar o que sabe.'],['Nicolas|Tu ainda não entendeu o tamanho dessa confusão.', 'Carioca|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Nicolas|Tem mais uma pista. Procura no próximo lugar.', 'Carioca|Então vamos continuar juntos.']],
+['Geovanna sabe','Pátio','Ruanzinho','Dominique',2,['Narrador|Capítulo 12: Geovanna sabe. A investigação chega a uma nova etapa.', 'Ruanzinho|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Dominique|Então vem. Hoje ninguém vai fugir da conversa.', 'Ruanzinho|Depois dessa luta, tu vai contar o que sabe.'],['Dominique|Tu ainda não entendeu o tamanho dessa confusão.', 'Ruanzinho|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Dominique|Tem mais uma pista. Procura no próximo lugar.', 'Ruanzinho|Então vamos continuar juntos.']],
+['O desafio de Big C','Quadra','Julião','Yago',2,['Narrador|Capítulo 13: O desafio de Big C. A investigação chega a uma nova etapa.', 'Julião|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Yago|Então vem. Hoje ninguém vai fugir da conversa.', 'Julião|Depois dessa luta, tu vai contar o que sabe.'],['Yago|Tu ainda não entendeu o tamanho dessa confusão.', 'Julião|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Yago|Tem mais uma pista. Procura no próximo lugar.', 'Julião|Então vamos continuar juntos.']],
+['A cortada de Sofia','Quadra','Sofia Steiger','Finin',2,['Narrador|Capítulo 14: A cortada de Sofia. A investigação chega a uma nova etapa.', 'Sofia Steiger|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Finin|Então vem. Hoje ninguém vai fugir da conversa.', 'Sofia Steiger|Depois dessa luta, tu vai contar o que sabe.'],['Finin|Tu ainda não entendeu o tamanho dessa confusão.', 'Sofia Steiger|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Finin|Tem mais uma pista. Procura no próximo lugar.', 'Sofia Steiger|Então vamos continuar juntos.']],
+['Cremozinho entra em cena','Favela','Gleison','Capudão',2,['Narrador|Capítulo 15: Cremozinho entra em cena. A investigação chega a uma nova etapa.', 'Gleison|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Capudão|Então vem. Hoje ninguém vai fugir da conversa.', 'Gleison|Depois dessa luta, tu vai contar o que sabe.'],['Capudão|Tu ainda não entendeu o tamanho dessa confusão.', 'Gleison|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Capudão|Tem mais uma pista. Procura no próximo lugar.', 'Gleison|Então vamos continuar juntos.']],
+['O plano de Vinícius','Sala de aula','Vinícius','JP Duarte',2,['Narrador|Capítulo 16: O plano de Vinícius. A investigação chega a uma nova etapa.', 'Vinícius|A gente precisa resolver isso antes que a resenha acabe de vez.', 'JP Duarte|Então vem. Hoje ninguém vai fugir da conversa.', 'Vinícius|Depois dessa luta, tu vai contar o que sabe.'],['JP Duarte|Tu ainda não entendeu o tamanho dessa confusão.', 'Vinícius|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'JP Duarte|Tem mais uma pista. Procura no próximo lugar.', 'Vinícius|Então vamos continuar juntos.']],
+['O coordenador fecha o cerco','Corredor','Danilo Nobre','Davi',2,['Narrador|Capítulo 17: O coordenador fecha o cerco. A investigação chega a uma nova etapa.', 'Danilo Nobre|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Davi|Então vem. Hoje ninguém vai fugir da conversa.', 'Danilo Nobre|Depois dessa luta, tu vai contar o que sabe.'],['Davi|Tu ainda não entendeu o tamanho dessa confusão.', 'Danilo Nobre|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Davi|Tem mais uma pista. Procura no próximo lugar.', 'Danilo Nobre|Então vamos continuar juntos.']],
+['O contra-ataque de Saulo','Piscina','Saulo','Tiro Certo',2,['Narrador|Capítulo 18: O contra-ataque de Saulo. A investigação chega a uma nova etapa.', 'Saulo|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Tiro Certo|Então vem. Hoje ninguém vai fugir da conversa.', 'Saulo|Depois dessa luta, tu vai contar o que sabe.'],['Tiro Certo|Tu ainda não entendeu o tamanho dessa confusão.', 'Saulo|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Tiro Certo|Tem mais uma pista. Procura no próximo lugar.', 'Saulo|Então vamos continuar juntos.']],
+['O segredo do laboratório','Laboratório','Renatin','Carioca',2,['Narrador|Capítulo 19: O segredo do laboratório. A investigação chega a uma nova etapa.', 'Renatin|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Carioca|Então vem. Hoje ninguém vai fugir da conversa.', 'Renatin|Depois dessa luta, tu vai contar o que sabe.'],['Carioca|Tu ainda não entendeu o tamanho dessa confusão.', 'Renatin|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Carioca|Tem mais uma pista. Procura no próximo lugar.', 'Renatin|Então vamos continuar juntos.']],
+['A conversa que faltava','Rua','Dominique','Samuel',3,['Narrador|Capítulo 20: A conversa que faltava. A investigação chega a uma nova etapa.', 'Dominique|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Samuel|Então vem. Hoje ninguém vai fugir da conversa.', 'Dominique|Depois dessa luta, tu vai contar o que sabe.'],['Samuel|Tu ainda não entendeu o tamanho dessa confusão.', 'Dominique|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Samuel|Tem mais uma pista. Procura no próximo lugar.', 'Dominique|Então vamos continuar juntos.']],
+['O Tigrezo desperta','Favela','Otávio','Nicolas',3,['Narrador|Capítulo 21: O Tigrezo desperta. A investigação chega a uma nova etapa.', 'Otávio|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Nicolas|Então vem. Hoje ninguém vai fugir da conversa.', 'Otávio|Depois dessa luta, tu vai contar o que sabe.'],['Nicolas|Tu ainda não entendeu o tamanho dessa confusão.', 'Otávio|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Nicolas|Tem mais uma pista. Procura no próximo lugar.', 'Otávio|Então vamos continuar juntos.']],
+['O violão de Pedrin','Pátio','Pedrin','Capudão',3,['Narrador|Capítulo 22: O violão de Pedrin. A investigação chega a uma nova etapa.', 'Pedrin|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Capudão|Então vem. Hoje ninguém vai fugir da conversa.', 'Pedrin|Depois dessa luta, tu vai contar o que sabe.'],['Capudão|Tu ainda não entendeu o tamanho dessa confusão.', 'Pedrin|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Capudão|Tem mais uma pista. Procura no próximo lugar.', 'Pedrin|Então vamos continuar juntos.']],
+['O último aviso','Corredor','Danilo Nobre','Tiro Certo',3,['Narrador|Capítulo 23: O último aviso. A investigação chega a uma nova etapa.', 'Danilo Nobre|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Tiro Certo|Então vem. Hoje ninguém vai fugir da conversa.', 'Danilo Nobre|Depois dessa luta, tu vai contar o que sabe.'],['Tiro Certo|Tu ainda não entendeu o tamanho dessa confusão.', 'Danilo Nobre|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Tiro Certo|Tem mais uma pista. Procura no próximo lugar.', 'Danilo Nobre|Então vamos continuar juntos.']],
+['A invasão de Mata-Galinha','Mata-Galinha','Yago','Gleison',3,['Narrador|Capítulo 24: A invasão de Mata-Galinha. A investigação chega a uma nova etapa.', 'Yago|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Gleison|Então vem. Hoje ninguém vai fugir da conversa.', 'Yago|Depois dessa luta, tu vai contar o que sabe.'],['Gleison|Tu ainda não entendeu o tamanho dessa confusão.', 'Yago|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Gleison|Tem mais uma pista. Procura no próximo lugar.', 'Yago|Então vamos continuar juntos.']],
+['A verdade no pendrive','Laboratório','Vinícius','Samuel',3,['Narrador|Capítulo 25: A verdade no pendrive. A investigação chega a uma nova etapa.', 'Vinícius|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Samuel|Então vem. Hoje ninguém vai fugir da conversa.', 'Vinícius|Depois dessa luta, tu vai contar o que sabe.'],['Samuel|Tu ainda não entendeu o tamanho dessa confusão.', 'Vinícius|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Samuel|Tem mais uma pista. Procura no próximo lugar.', 'Vinícius|Então vamos continuar juntos.']],
+['A traição revelada','Mata-Galinha','Carioca','Samuel',3,['Narrador|Capítulo 26: A traição revelada. A investigação chega a uma nova etapa.', 'Carioca|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Samuel|Então vem. Hoje ninguém vai fugir da conversa.', 'Carioca|Depois dessa luta, tu vai contar o que sabe.'],['Samuel|Tu ainda não entendeu o tamanho dessa confusão.', 'Carioca|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Samuel|Tem mais uma pista. Procura no próximo lugar.', 'Carioca|Então vamos continuar juntos.']],
+['Galetão','Mata-Galinha','Samuel','Carioca',3,['Samuel|Vocês chegaram até aqui. Eu não queria que fosse assim.', 'Carioca|Então para de fugir e fala a verdade.', 'Samuel|Eu vou mostrar a minha última carta.'],['Samuel|Galetão!', 'Carioca|Só a aura mudou. Mas o perigo é real.'],['Samuel|Eu passei do limite.', 'Carioca|A resenha não se constrói traindo os amigos.', 'Narrador|A aura preta e vermelha se dissipa. Samuel continua sendo Samuel.']],
+['A última resenha','Arena Final','Ruanzinho','Danilo Nobre',3,['Narrador|Capítulo 28: A última resenha. A investigação chega a uma nova etapa.', 'Ruanzinho|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Danilo Nobre|Então vem. Hoje ninguém vai fugir da conversa.', 'Ruanzinho|Depois dessa luta, tu vai contar o que sabe.'],['Danilo Nobre|Tu ainda não entendeu o tamanho dessa confusão.', 'Ruanzinho|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Danilo Nobre|Tem mais uma pista. Procura no próximo lugar.', 'Ruanzinho|Então vamos continuar juntos.']],
+['O grupo reunido','Pátio','Pedrin','Otávio',3,['Narrador|Capítulo 29: O grupo reunido. A investigação chega a uma nova etapa.', 'Pedrin|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Otávio|Então vem. Hoje ninguém vai fugir da conversa.', 'Pedrin|Depois dessa luta, tu vai contar o que sabe.'],['Otávio|Tu ainda não entendeu o tamanho dessa confusão.', 'Pedrin|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Otávio|Tem mais uma pista. Procura no próximo lugar.', 'Pedrin|Então vamos continuar juntos.']],
+['Até o próximo interclasse','Arena Final','Carioca','Samuel',3,['Narrador|Capítulo 30: Até o próximo interclasse. A investigação chega a uma nova etapa.', 'Carioca|A gente precisa resolver isso antes que a resenha acabe de vez.', 'Samuel|Então vem. Hoje ninguém vai fugir da conversa.', 'Carioca|Depois dessa luta, tu vai contar o que sabe.'],['Samuel|Tu ainda não entendeu o tamanho dessa confusão.', 'Carioca|Então explica depois de baixar a guarda.'],['Narrador|A batalha termina, mas a verdade ainda precisa ser montada.', 'Samuel|Tem mais uma pista. Procura no próximo lugar.', 'Carioca|Então vamos continuar juntos.']]];
+function bubble(l,len=999){let [n,t]=l.split('|');box(20,296,760,142,'#000d');box(20,296,760,4,'#32a041');box(36,280,190,32,'#cd191e');txt(n,131,302,17);X.font='bold 20px system-ui';let line='',y=345;for(let w of t.slice(0,len).split(' ')){if(X.measureText(line+w).width>710){txt(line,400,y,20);line='';y+=28}line+=w+' '}txt(line,400,y,20);txt('toque para continuar ▶',690,428,12,'#aaa')}
+function talk(lines,m,me,en,done){let id=++run,i=0,len=0;G=null;$('#ui').innerHTML='';$('#game').hidden=false;$('#pad').hidden=true;
+$('#c').onpointerdown=()=>{snd(520,.05);if(len<lines[i].split('|')[1].length)return len=999;if(++i<lines.length)return len=0;$('#c').onpointerdown=null;done()};
+(function loop(){if(id!=run)return;let n=lines[i].split('|')[0];len+=.9;bg(m);[me,n!=me&&C[n]?n:en].forEach((c,k)=>{let f=mk(c,0,!k),on=c==n,z=on?2.5:1.9;f.y=0;f.face=k?-1:1;X.save();X.translate(k?610:190,on?292+Math.sin(Date.now()/200)*4:292);X.scale(z,z);draw(f);X.restore()});bubble(lines[i],len|0);requestAnimationFrame(loop)})()}
+function chapters(){screen('<h1>Modo História</h1>',story.map((c,i)=>[(i<save.story?'✓ ':i==save.story?'▶ ':'🔒 ')+c[0],()=>i<=save.story&&chap(i)]).concat([['Voltar',modos]])).className='two'}
+function chap(i){let [,m,me,en,df,pre,mid,post]=story[i];talk(pre,m,me,en,()=>fight(me,en,m,df,w=>{if(!w)return end('Derrota',()=>chap(i));talk(post,m,me,en,()=>{save.story=Math.max(save.story,i+1);save.xp+=100;put();if(i==story.length-1){ach('his');return end('Você zerou a história!',chapters)}end('Capítulo concluído! +100 XP',()=>chap(i+1))})},mid))}
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=1;if(!G)return;let i='jkl;io'.indexOf(k);if(i>=0&&F[0].sk[i])use(F[0],F[0].sk[i]);if(k=='t')trans(F[0]);if(k.startsWith('arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+const joy=$('#joy');function mv(e){let r=joy.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/45,y=(e.clientY-r.top-r.height/2)/45;if(innerHeight>innerWidth)[x,y]=[y,-x];let m=Math.max(1,Math.hypot(x,y));J={x:x/m,y:y/m};$('#knob').style.transform=`translate(${J.x*35}px,${J.y*35}px)`}
+joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);mv(e)};joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))mv(e)};joy.onpointerup=joy.onpointercancel=()=>{J={x:0,y:0};$('#knob').style.transform=''};
+$('#quit').onclick=menu;menu();
+</script><script src="js/historia.js"></script>
+<script src="js/melhorias.js"></script>
+</body></html>
