@@ -37,11 +37,11 @@ button:active{transform:scale(.94)}
 @media(orientation:portrait){
   #root{overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;touch-action:none;scroll-behavior:auto;overscroll-behavior-x:contain;scroll-snap-type:none}
   /* O eixo X interno vira o eixo vertical visual porque #root está girado 90 graus */
-  #ui > .grid{position:relative;box-sizing:border-box;width:max-content!important;min-width:100%;max-width:none!important;height:100%!important;min-height:100%!important;margin:0!important;padding:12px 10px 18px;display:grid!important;grid-auto-flow:column!important;grid-auto-columns:260px!important;grid-template-columns:none!important;grid-template-rows:repeat(5,minmax(0,1fr))!important;align-content:stretch;gap:9px 12px;overflow:visible;touch-action:pan-x}
+  #ui > .grid{position:relative;box-sizing:border-box;width:max-content!important;min-width:100%;max-width:none!important;height:100%!important;min-height:100%!important;margin:0!important;padding:12px 10px 18px;display:grid!important;grid-auto-flow:column!important;grid-auto-columns:260px!important;grid-template-columns:none!important;grid-template-rows:repeat(5,170px)!important;align-content:start;gap:9px 12px;overflow:visible;touch-action:pan-x}
   #ui > .grid button{scroll-snap-align:start}
   #ui > .grid h1{position:absolute;z-index:2;top:8px;left:12px;margin:0;font-size:25px;pointer-events:none}
   #ui > .grid #info{position:absolute;z-index:2;top:42px;left:12px;max-width:125px;margin:0;font-size:11px;pointer-events:none}
-  #ui > .grid button{width:145px!important;min-width:145px!important;height:100%!important;min-height:100px!important;max-height:160px;touch-action:pan-x}
+  #ui > .grid button{width:145px!important;min-width:145px!important;height:170px!important;min-height:170px!important;max-height:170px!important;touch-action:pan-x}
 }
 
 /* Celular deitado: cinco personagens por fileira e rolagem real para baixo */
