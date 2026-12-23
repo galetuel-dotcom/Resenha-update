@@ -37,11 +37,11 @@ button:active{transform:scale(.94)}
 @media(orientation:portrait){
   #root{overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;touch-action:none;scroll-behavior:auto;overscroll-behavior-x:contain;scroll-snap-type:none}
   /* O eixo X interno vira o eixo vertical visual porque #root está girado 90 graus */
-  #ui > .grid{position:relative;box-sizing:border-box;width:max-content!important;min-width:100%;max-width:none!important;height:100%!important;min-height:100%!important;margin:0!important;padding:12px 10px 18px;display:grid!important;grid-auto-flow:column!important;grid-auto-columns:180px!important;grid-template-columns:none!important;grid-template-rows:repeat(5,170px)!important;align-content:start;gap:9px 12px;overflow:visible;touch-action:pan-x}
+  #ui > .grid{position:relative;box-sizing:border-box;width:max-content!important;min-width:100%;max-width:none!important;height:100%!important;min-height:100%!important;margin:0!important;padding:12px 10px 18px;display:grid!important;grid-auto-flow:column!important;grid-auto-columns:150px!important;grid-template-columns:none!important;grid-template-rows:repeat(5,125px)!important;align-content:start;gap:9px 12px;overflow:visible;touch-action:pan-x}
   #ui > .grid button{scroll-snap-align:start}
   #ui > .grid h1{position:absolute;z-index:2;top:8px;left:12px;margin:0;font-size:25px;pointer-events:none}
   #ui > .grid #info{position:absolute;z-index:2;top:42px;left:12px;max-width:125px;margin:0;font-size:11px;pointer-events:none}
-  #ui > .grid button{width:170px!important;min-width:170px!important;height:170px!important;min-height:170px!important;max-height:170px!important;touch-action:pan-x}
+  #ui > .grid button{width:150px!important;min-width:150px!important;height:125px!important;min-height:125px!important;max-height:125px!important;touch-action:pan-x}
 }
 
 /* Celular deitado: cinco personagens por fileira e rolagem real para baixo */
@@ -155,8 +155,9 @@ button:active{transform:scale(.94)}
   box-sizing:border-box!important;
   border:3px solid #f5c342!important;
   border-radius:12px!important;
-  background-size:cover!important;
-  background-position:center 22%!important;
+  background-size:contain!important;
+  background-repeat:no-repeat!important;
+  background-position:center center!important;
   box-shadow:0 0 0 1px rgba(255,220,105,.95),inset 0 0 0 2px rgba(40,155,205,.95),0 5px 12px rgba(0,0,0,.38)!important;
 }/* Arte original reinterpretada em tons quentes nas telas internas */
 #ui:not(.menu-screen){
@@ -350,7 +351,7 @@ function modos(){screen('<h1>Modo</h1>',[['1v1',()=>screen('<h1>Dificuldade</h1>
 const one=a=>a[R()*a.length|0],map=()=>one(Object.keys(maps));
 const pool={1:['Carioca','Renatin','Yago','Davi','Ruanzinho','Nicolas','Julião','Gleison','Sofia Steiger','Pindoretama','JP Duarte','Dominique','Finin','Saulo','Samuel','Tiro Certo','Danilo Nobre','Capudão','Vinícius','Otávio','Pedrin'],2:['Nicolas','Julião','Gleison','Sofia Steiger','Pindoretama','JP Duarte','Dominique','Finin','Saulo','Vinícius','Otávio'],3:['Samuel','Tiro Certo','Danilo Nobre','Gleison','Capudão']};
 function pick(go,hist){if(hist)return go();let d=screen('<h1>Escolha</h1><p id="info">Toque para ver os poderes</p>',[]);d.className='grid';let sel;
-Object.keys(C).forEach(n=>{let b=document.createElement('button');b.textContent=n;let ci=RF_CHAR[n];if(ci){b.style.setProperty('background-image',`url('./assets/personagens/${ci}?v=10')`,'important');b.style.setProperty('background-color','transparent','important');b.style.backgroundSize='cover';b.style.backgroundPosition='center 22%';b.style.minHeight='112px';b.style.color='#fff';b.style.textShadow='0 2px 4px #000';}b.onclick=()=>{sel=n;$('#info').innerHTML=`<b>${n}</b>: ${C[n][6].map(k=>S[k][0]+' ('+S[k][2]+')').join(', ')}. Evolução: ${C[n][7]}<br>`;let g=document.createElement('button');g.textContent='Lutar com '+n;g.onclick=()=>go(n);$('#info').append(g);$('#info').scrollIntoView()};d.append(b)});let v=document.createElement('button');v.textContent='Voltar';v.onclick=modos;d.append(v)}
+Object.keys(C).forEach(n=>{let b=document.createElement('button');b.textContent=n;let ci=RF_CHAR[n];if(ci){b.style.setProperty('background-image',`url('./assets/personagens/${ci}?v=10')`,'important');b.style.setProperty('background-color','transparent','important');b.style.backgroundSize='contain';b.style.backgroundRepeat='no-repeat';b.style.backgroundPosition='center center';b.style.minHeight='112px';b.style.color='#fff';b.style.textShadow='0 2px 4px #000';}b.onclick=()=>{sel=n;$('#info').innerHTML=`<b>${n}</b>: ${C[n][6].map(k=>S[k][0]+' ('+S[k][2]+')').join(', ')}. Evolução: ${C[n][7]}<br>`;let g=document.createElement('button');g.textContent='Lutar com '+n;g.onclick=()=>go(n);$('#info').append(g);$('#info').scrollIntoView()};d.append(b)});let v=document.createElement('button');v.textContent='Voltar';v.onclick=modos;d.append(v)}
 function end(t,again){screen(`<h1>${t}</h1>`,[['Continuar',again],['Menu',menu]]).className='col'}
 function duel(n,df){fight(n,one(pool[df].filter(x=>x!=n)),map(),df,w=>end(w?'Vitória!':'Derrota',()=>duel(n,df)))}
 function inf(n,i=0){let list=['Capudão','Yago','Nicolas','Tiro Certo','Samuel'];fight(n,list[i],i==5?'IFCE':map(),i<2?1:i<4?2:3,w=>{if(!w)return end('Caiu na luta '+(i+1),()=>inf(n));if(i==5){ach('inf');return end('Você zerou o infinito!',menu)}end('Luta '+(i+1)+' vencida',()=>inf(n,i+1))})}
