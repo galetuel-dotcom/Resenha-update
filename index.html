@@ -320,7 +320,7 @@ if(f.n=='Samuel'&&!f.gal&&o.n=='Dominique'&&Math.abs(o.x-f.x)<250)sp*=.55;
 let ix=0,iy=0;if(f.me){ix=J.x+(!!keys.d||!!keys.arrowright)-(!!keys.a||!!keys.arrowleft);iy=J.y+(!!keys.s||!!keys.arrowdown)-(!!keys.w||!!keys.arrowup)}
 else{let ranged=f.sk.length>3||f.n=='Tiro Certo',dx=o.x-f.x,want=f.n=='Tiro Certo'?300:ranged&&f.ai%6<3?220:55;f.ai=(f.ai||0)+d;ix=Math.abs(dx)>want?Math.sign(dx):Math.abs(dx)<want-40?-Math.sign(dx):0;iy=Math.sign(o.y-f.y)*.6;sp*=G.diff==1?.5:G.diff==2?.7:.82;if(o.inv>0){ix=Math.sin(f.ai*2);iy=0}
 if(R()<d*[0,.7,1.4,2.2][G.diff]){let c=f.sk.filter(k=>!(f.cd[k]>0)&&k!='esq'&&(k!='soco'||Math.abs(dx)<75));if(c.length)use(f,c[R()*c.length|0])}
-if(f.hp<f.max*.5&&G.diff>1)trans(f)}
+if(f.n!='Carioca'&&f.hp<f.max*.5&&G.diff>1)trans(f)}
 if(f.stun>0)ix=iy=0;if(!(f.roll>0)){f.vx+=(ix*sp-f.vx)*Math.min(1,d*9);f.vy+=(iy*sp-f.vy)*Math.min(1,d*9)}else if(Math.hypot(o.x-f.x,o.y-f.y)<50){hurt(o,20,f);f.roll=0}
 f.x=Math.max(30,Math.min(770,f.x+f.vx*d));f.y=Math.max(130,Math.min(365,f.y+f.vy*d));f.walk+=Math.abs(f.vx)*d/14;if(!(f.roll>0))f.face=o.x>f.x?1:-1;
 if(f.inv>0&&Math.abs(f.vx)>40&&R()<.25)T.push({t:'●',x:f.x,y:f.y,col:'#2227',l:.6});
@@ -339,7 +339,7 @@ F.slice(0,2).forEach((f,i)=>{let x=i?490:20;box(x,12,290,14,'#000a');box(x,12,29
 function hud(){let f=F[0];[...$('#btns').children].forEach(b=>{let k=b.dataset.k,c=f.cd[k];b.textContent=k=='t'?(f.trans?'Evoluído':'⚡ Evoluir'):S[k][0]+(c>.6?' '+Math.ceil(c):'');b.style.opacity=(k=='t'?f.trans:c>0)?.45:1})}
 function btn(k){let e=document.createElement('button');e.dataset.k=k;e.onpointerdown=()=>k=='t'?trans(F[0]):use(F[0],k);$('#btns').append(e)}
 function fight(me,en,map,diff,done,mid){let a=mk(me,150,1),b=mk(en,650,0,en=='Danilo Nobre'?1.1:1);a.foe=b;b.foe=a;F=[a,b];B=[];T=[];G={map,diff,done,shake:0,hit:0,mid};$('#pad').hidden=false;$('#c').onpointerdown=()=>{if(G&&G.say){G.say.shift();if(!G.say.length)G.say=0}};
-$('#ui').innerHTML='';$('#game').hidden=false;$('#btns').innerHTML='';[...a.sk,'t'].forEach(btn);
+$('#ui').innerHTML='';$('#game').hidden=false;$('#btns').innerHTML='';[...a.sk,...(me=='Carioca'?[]:['t'])].forEach(btn);
 let last=performance.now(),id=++run;(function loop(n){if(id!=run)return;let d=Math.min(.033,(n-last)/1000||0);last=n;if(G.mid&&b.hp<b.max/2){G.say=[...G.mid];G.mid=0}if(G.say){render();bubble(G.say[0]);return requestAnimationFrame(loop)}step(d);render();hud();
 if(a.hp<=0||b.hp<=0){run++;let win=a.hp>0;if(win){save.xp+=50*diff;ach('v1');if(diff==3)ach('dif');if(!G.hit)ach('int');if(b.gal!=null)ach('gal');if(b.n=='Danilo Nobre')ach('dan');if(lvl()>=10)ach('n10');if(a.hp<10)ach('fio');if(diff==3&&a.n=='Capudão')ach('cap')}put();sfx(win?'win':'lose');let g=run;setTimeout(()=>run==g&&done(win),900);txt(win?'VITÓRIA!':'DERROTA',400,230,70,win?'#5f5':'#f55');return}requestAnimationFrame(loop)})(last)}
 /* telas */
