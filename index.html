@@ -253,5 +253,5 @@ const joy=$('#joy');function mv(e){let r=joy.getBoundingClientRect(),x=(e.client
 joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);mv(e)};joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))mv(e)};joy.onpointerup=joy.onpointercancel=()=>{J={x:0,y:0};$('#knob').style.transform=''};
 $('#quit').onclick=menu;menu();
 </script><script src="js/historia.js?v=8"></script>
-<script src="js/melhorias.js?v=8"></script>
+<script src="js/melhorias.js?v=9"></script>
 </body></html>
