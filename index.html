@@ -28,11 +28,7 @@ button:active{transform:scale(.94)}
 #btns button:active{filter:brightness(1.6)}
 #ifce{width:72px;display:block;margin:6px auto 0;filter:drop-shadow(0 0 8px #32a041aa);animation:rfFloat 3s ease-in-out infinite}
 @keyframes rfFloat{50%{transform:translateY(-5px)}}
-#ui.menu-screen{position:relative;isolation:isolate;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 16px;background:linear-gradient(180deg,rgba(4,7,16,.22),rgba(4,7,16,.78)),#070b14}#ui.menu-screen{overflow:hidden}#ui.menu-screen>h1{margin:0 0 4px}#ui.menu-screen>p{max-width:420px!important;margin:4px auto 8px!important;text-shadow:0 2px 5px #000}#ui.menu-screen>.col{padding:12px 16px;background:rgba(5,12,25,.82);border:1px solid #3b9ec2;border-radius:22px;box-shadow:0 10px 30px #0009;max-width:min(92%,520px)}#ui.menu-screen button{width:min(100%,260px);min-height:48px}
-#ui.menu-screen>*{position:relative;z-index:1}
-#ui.menu-screen h1{font-size:clamp(30px,5vw,58px);color:#fff;text-shadow:3px 3px #b51e2b,0 0 20px #000}
-#ui.menu-screen .col{position:relative}
-#ui.menu-screen button{background:rgba(8,14,25,.88);border-color:#32a041;min-width:190px;box-shadow:0 4px 18px #0008}
+#ui.menu-screen{position:relative;isolation:isolate;width:100%;height:100%;min-height:100%;box-sizing:border-box;display:block;overflow:hidden;padding:0;background:#07152b url('assets/tela-inicial.JPEG') center center/cover no-repeat}#ui.menu-screen>.col{position:absolute;z-index:2;right:5%;top:39%;width:25%;max-width:310px;min-width:220px;padding:10px 14px;background:rgba(5,12,25,.68);border:1px solid rgba(50,160,65,.75);border-radius:18px;box-shadow:0 8px 28px #0008}#ui.menu-screen button{display:block;width:100%;min-height:48px;margin:7px 0;background:rgba(8,14,25,.9);border:2px solid #32a041;border-radius:12px;font-size:15px}
 </style></head><body><div id="root"><div id="ui"></div>
 <div id="game" hidden><canvas id="c" width="1600" height="900"></canvas><div id="pad"><div id="joy"><div id="knob"></div></div><div id="btns"></div></div><button id="quit">✕ Menu</button></div></div>
 <script>
@@ -199,7 +195,7 @@ if(a.hp<=0||b.hp<=0){run++;let win=a.hp>0;if(win){save.xp+=50*diff;ach('v1');if(
 const A={v1:'Primeiro sangue: vença uma luta',dif:'Casca grossa: vença no difícil',int:'Intocável: vença sem levar dano',gal:'Canja de galinha: derrote o Galetão',dan:'Sem suspensão: derrote Danilo Nobre',inf:'Lenda do IFCE: zere o infinito',his:'Fim da resenha: zere a história',n10:'Veterano: chegue ao nível 10',fio:'Por um fio: vença com menos de 10 de vida',cap:'Milagre: vença no difícil com o Capudão'};
 function ach(k){save.ach[k]=1;put()}
 function screen(h,list){run++;G=null;$('#game').hidden=true;$('#root').scrollTop=0;$('#ui').innerHTML=h+'<div></div>';let d=$('#ui').lastChild;list.forEach(([t,fn])=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{snd(440);fn()};d.append(b)});return d}
-function menu(){screen(`<img id="ifce" src="assets/ifce.png" alt="IFCE"><h1>RESENHA FIGHTERS</h1><p style="max-width:680px;margin:6px auto;color:#b8c4d8;font-size:12px">Jogo de ficção. Ilustrações dos lutadores geradas por IA pelo ChatGPT; não retratam pessoas reais.</p>Nível ${lvl()} (${save.xp} XP)`,[['Jogar',modos],['Sobre a obra',sobre],['Conquistas',()=>screen('<h1>Conquistas</h1>'+Object.entries(A).map(([k,v])=>`<p>${save.ach[k]?'🏆':'🔒'} ${v}</p>`).join(''),[['Voltar',menu]])],['Opções',opts],['Sair',()=>screen('<h1>Até a próxima!</h1>',[['Voltar',menu]])]]).className='col';$('#ui').classList.add('menu-screen')}
+function menu(){screen('',[['Jogar',modos],['Sobre a obra',sobre],['Conquistas',()=>screen('<h1>Conquistas</h1>'+Object.entries(A).map(([k,v])=>`<p>${save.ach[k]?'🏆':'🔒'} ${v}</p>`).join(''),[['Voltar',menu]])],['Opções',opts],['Sair',()=>screen('<h1>Até a próxima!</h1>',[['Voltar',menu]])]]).className='col';$('#ui').classList.add('menu-screen')}
 function sobre(){screen(`<h1>Sobre o RESENHA FIGHTERS</h1>
 <div style="max-width:760px;margin:12px auto;padding:16px;background:#111827;border:1px solid #32a041;border-radius:12px;text-align:left;line-height:1.55">
 <p><b>Obra de ficção e entretenimento.</b></p>
