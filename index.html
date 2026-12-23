@@ -33,12 +33,12 @@ button:active{transform:scale(.94)}
 #root #ui.menu-screen>.col{position:absolute!important;left:65%!important;right:auto!important;top:39%!important;bottom:auto!important;width:29%!important;min-width:0!important;max-width:none!important;height:54%!important;margin:0!important;padding:0!important;transform:none!important;animation:none!important;display:flex!important;flex-direction:column;gap:2%}
 #root #ui.menu-screen>.col button{flex:1 1 0;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0 8px!important}
 
-/* Rolagem horizontal da seleção (eixo vertical visual no celular girado) */
+/* Seleção de personagens com rolagem para baixo */
 @media(orientation:portrait){
-  #root{overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;touch-action:pan-x}
-  #ui.grid{box-sizing:border-box;width:max-content!important;min-width:100%;max-width:none!important;height:100%!important;min-height:100%!important;margin:0!important;padding:8px;grid-auto-flow:column;grid-auto-columns:125px;grid-template-columns:none!important;grid-template-rows:40px 48px repeat(2,minmax(112px,1fr));align-content:stretch;gap:6px;overflow:visible;touch-action:pan-x}
+  #root{overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+  #ui.grid{box-sizing:border-box;width:100%!important;min-width:0!important;max-width:none!important;height:max-content!important;min-height:100%!important;margin:0!important;padding:8px;display:grid!important;grid-auto-flow:row!important;grid-template-columns:repeat(2,minmax(125px,1fr))!important;grid-auto-columns:auto!important;grid-template-rows:auto!important;align-content:start;gap:10px;overflow:visible;touch-action:pan-y}
   #ui.grid h1,#ui.grid #info{grid-column:1/-1}
-  #ui.grid button{width:125px;min-width:125px;min-height:112px;touch-action:pan-x}
+  #ui.grid button{width:100%!important;min-width:0!important;height:150px!important;min-height:150px!important;touch-action:pan-y}
 }
 
 /* Identidade visual das telas internas: painel e botões no padrão dourado/azul do menu */
@@ -90,14 +90,14 @@ button:active{transform:scale(.94)}
   min-height:125px!important;
   box-sizing:border-box!important;
   border-radius:12px!important;
-  border:3px solid #42a9c7!important;
+  border:3px solid #f5c342!important;
   background-color:#101b36!important;
   background-size:cover!important;
   background-position:center 22%!important;
   color:#fff!important;
   font-weight:900!important;
   text-shadow:0 2px 5px #000!important;
-  box-shadow:0 5px 12px rgba(0,0,0,.35)!important;
+  box-shadow:0 0 0 1px rgba(255,220,105,.9),inset 0 0 0 2px rgba(40,155,205,.95),0 5px 12px rgba(0,0,0,.38)!important;
 }
 /* Arte original reinterpretada em tons quentes nas telas internas */
 #ui:not(.menu-screen){
