@@ -32,6 +32,14 @@ button:active{transform:scale(.94)}
 /* menu inicial: posição dentro da área marcada */
 #root #ui.menu-screen>.col{position:absolute!important;left:65%!important;right:auto!important;top:39%!important;bottom:auto!important;width:29%!important;min-width:0!important;max-width:none!important;height:54%!important;margin:0!important;padding:0!important;transform:none!important;animation:none!important;display:flex!important;flex-direction:column;gap:2%}
 #root #ui.menu-screen>.col button{flex:1 1 0;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0 8px!important}
+
+/* Rolagem horizontal da seleção (eixo vertical visual no celular girado) */
+@media(orientation:portrait){
+  #root{overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+  #ui.grid{box-sizing:border-box;width:max-content!important;min-width:100%;max-width:none!important;height:100%!important;min-height:100%!important;margin:0!important;padding:8px;grid-auto-flow:column;grid-auto-columns:125px;grid-template-columns:none!important;grid-template-rows:40px 48px repeat(2,minmax(112px,1fr));align-content:stretch;gap:6px;overflow:visible;touch-action:pan-x}
+  #ui.grid h1,#ui.grid #info{grid-column:1/-1}
+  #ui.grid button{width:125px;min-width:125px;min-height:112px;touch-action:pan-x}
+}
 </style></head><body><div id="root"><div id="ui"></div>
 <div id="game" hidden><canvas id="c" width="1600" height="900"></canvas><div id="pad"><div id="joy"><div id="knob"></div></div><div id="btns"></div></div><button id="quit">✕ Menu</button></div></div>
 <script>
