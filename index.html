@@ -354,6 +354,22 @@ $('#c').onpointerdown=()=>{snd(520,.05);if(len<lines[i].split('|')[1].length)ret
 (function loop(){if(id!=run)return;let n=lines[i].split('|')[0];len+=.9;bg(m);[me,n!=me&&C[n]?n:en].forEach((c,k)=>{let f=mk(c,0,!k),on=c==n,z=on?2.5:1.9;f.y=0;f.face=k?-1:1;X.save();X.translate(k?610:190,on?292+Math.sin(Date.now()/200)*4:292);X.scale(z,z);draw(f);X.restore()});bubble(lines[i],len|0);requestAnimationFrame(loop)})()}
 function chapters(){screen('<h1>Modo História</h1>',story.map((c,i)=>[(i<save.story?'✓ ':i==save.story?'▶ ':'🔒 ')+c[0],()=>i<=save.story&&chap(i)]).concat([['Voltar',modos]])).className='two'}
 function chap(i){let [,m,me,en,df,pre,mid,post]=story[i];talk(pre,m,me,en,()=>fight(me,en,m,df,w=>{if(!w)return end('Derrota',()=>chap(i));talk(post,m,me,en,()=>{save.story=Math.max(save.story,i+1);save.xp+=100;put();if(i==story.length-1){ach('his');return end('Você zerou a história!',chapters)}end('Capítulo concluído! +100 XP',()=>chap(i+1))})},mid))}
+// Na tela girada 90 graus, o gesto vertical do dedo precisa mover o scroll horizontal interno.
+let pickTouchY=null;
+const rootScroll=$('#root');
+rootScroll.addEventListener('touchstart',e=>{
+  if($('#ui').classList.contains('grid') && e.touches.length===1) pickTouchY=e.touches[0].clientY;
+},{passive:true});
+rootScroll.addEventListener('touchmove',e=>{
+  if(!$('#ui').classList.contains('grid') || pickTouchY===null || e.touches.length!==1)return;
+  const y=e.touches[0].clientY;
+  const dy=y-pickTouchY;
+  rootScroll.scrollLeft-=dy;
+  pickTouchY=y;
+  e.preventDefault();
+},{passive:false});
+rootScroll.addEventListener('touchend',()=>{pickTouchY=null},{passive:true});
+rootScroll.addEventListener('touchcancel',()=>{pickTouchY=null},{passive:true});
 addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=1;if(!G)return;let i='jkl;io'.indexOf(k);if(i>=0&&F[0].sk[i])use(F[0],F[0].sk[i]);if(k=='t')trans(F[0]);if(k.startsWith('arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 const joy=$('#joy');function mv(e){let r=joy.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/45,y=(e.clientY-r.top-r.height/2)/45;if(innerHeight>innerWidth)[x,y]=[y,-x];let m=Math.max(1,Math.hypot(x,y));J={x:x/m,y:y/m};$('#knob').style.transform=`translate(${J.x*35}px,${J.y*35}px)`}
 joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);mv(e)};joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))mv(e)};joy.onpointerup=joy.onpointercancel=()=>{J={x:0,y:0};$('#knob').style.transform=''};
