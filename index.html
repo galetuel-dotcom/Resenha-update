@@ -365,7 +365,13 @@ rootScroll.addEventListener('touchmove',e=>{
   if(!$('#ui').classList.contains('grid') || pickTouchY===null || e.touches.length!==1)return;
   const y=e.touches[0].clientY;
   const dy=y-pickTouchY;
-  rootScroll.scrollLeft-=dy;
+  // Em portrait, #root é girado 90 graus: o eixo vertical visual corresponde ao scrollLeft.
+  // Movimento do dedo para baixo avança para as próximas colunas/fileiras.
+  if(window.matchMedia('(orientation: portrait)').matches){
+    rootScroll.scrollLeft+=dy;
+  }else{
+    rootScroll.scrollTop-=dy;
+  }
   pickTouchY=y;
   e.preventDefault();
 },{passive:false});
