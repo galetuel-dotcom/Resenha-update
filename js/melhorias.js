@@ -1,10 +1,10 @@
-const S={},P=[];let tremor=0,tp=0;
+const SPR={},FX=[];let tremor=0,tp=0;
 function tinta(im,cor){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=cor;g.fillRect(0,0,c.width,c.height);return c}
-Object.entries(RF_CHAR).forEach(([n,f])=>{const im=new Image();im.onload=()=>S[n]={a:im,esc:tinta(im,'#0007'),dano:tinta(im,'#f33b')};im.src='assets/lutadores/'+f});
+Object.entries(RF_CHAR).forEach(([n,f])=>{const im=new Image();im.onload=()=>SPR[n]={a:im,esc:tinta(im,'#0007'),dano:tinta(im,'#f33b')};im.src='assets/lutadores/'+f});
 const draw0=draw,render0=render,bg0=bg;
-function faisca(x,y,cor,n){for(let i=0;i<n;i++)P.push({x,y,vx:Math.random()*300-150,vy:Math.random()*-220,v:.5,cor})}
+function faisca(x,y,cor,n){for(let i=0;i<n;i++)FX.push({x,y,vx:Math.random()*300-150,vy:Math.random()*-220,v:.5,cor})}
 draw=function(f){
-const s=S[f.n];if(!s||(f.owner&&!f.c))return draw0(f);
+const s=SPR[f.n];if(!s||(f.owner&&!f.c))return draw0(f);
 const T=performance.now(),luta=!!G,H=luta?200:105,alt=s.a.height,w=s.a.width*H/alt;
 if(luta&&f._hp>f.hp+.5){f._dano=T+200;tremor=T+180;faisca(f.x,f.y-110,'#fd3',14)}f._hp=f.hp;
 const pe=f.y+8,ar=luta&&pe<355,anda=Math.abs(f.x-(f._x??f.x))+Math.abs(f.y-(f._y??f.y))>.4,ataca=f.atk>0;f._x=f.x;f._y=f.y;
@@ -32,7 +32,7 @@ if(ataca){X.strokeStyle='#fffb';X.lineWidth=5;X.beginPath();X.arc(.32*H,(f._chut
 X.restore();
 if(luta&&(!(f.inv>0)||f.me)){txt(f.gal?'Galetão':f.trans&&f.n=='Yago'?'OGAY':f.trans&&f.n=='Gleison'?'Cremosinho':f.n,f.x,pe-H-8,13,f.me?'#7f7':'#f88');if(f.stun>0)txt('💫',f.x,pe-H-26,18)}};
 render=function(){const T=performance.now(),d=Math.min(.05,(T-tp)/1000);tp=T;X.save();if(T<tremor)X.translate(Math.random()*8-4,Math.random()*6-3);render0();
-for(let i=P.length;i--;){const q=P[i];q.v-=d;if(q.v<0){P.splice(i,1);continue}q.vy+=500*d;q.x+=q.vx*d;q.y+=q.vy*d;X.globalAlpha=Math.min(1,q.v*2);ball(q.x,q.y,3.5,q.cor)}X.restore()};
+for(let i=FX.length;i--;){const q=FX[i];q.v-=d;if(q.v<0){FX.splice(i,1);continue}q.vy+=500*d;q.x+=q.vx*d;q.y+=q.vy*d;X.globalAlpha=Math.min(1,q.v*2);ball(q.x,q.y,3.5,q.cor)}X.restore()};
 bg=function(m){bg0(m);const t=Date.now()/1000;X.save();
 for(let i=0;i<28;i++){const a=i*97.3;
 if(m=='Arena Final'){X.globalAlpha=.8;ball((a*3+Math.sin(t+i)*20+800)%800,450-(t*45+a)%380,1.5+i%3,i%2?'#ff7a1a':'#ffd23a')}
