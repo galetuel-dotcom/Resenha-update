@@ -1,6 +1,6 @@
 const SPR={},FX=[];let tremor=0,tp=0;
 function tinta(im,cor){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=cor;g.fillRect(0,0,c.width,c.height);return c}
-Object.entries(RF_CHAR).forEach(([n,f])=>{const im=new Image();im.onload=()=>SPR[n]={a:im,esc:tinta(im,'#0007'),dano:tinta(im,'#f33b')};im.src='assets/lutadores/'+f+'?v=5'});
+Object.entries(RF_CHAR).forEach(([n,f])=>{const im=new Image();im.onload=()=>SPR[n]={a:im,esc:tinta(im,'#0007'),dano:tinta(im,'#f33b')};im.src='assets/lutadores/'+f+'?v=6'});
 const draw0=draw,render0=render,bg0=bg;
 function faisca(x,y,cor,n){for(let i=0;i<n;i++)FX.push({x,y,vx:Math.random()*300-150,vy:Math.random()*-220,v:.5,cor})}
 draw=function(f){
