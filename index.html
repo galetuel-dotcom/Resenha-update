@@ -207,7 +207,7 @@ function modos(){screen('<h1>Modo</h1>',[['1v1',()=>screen('<h1>Dificuldade</h1>
 const one=a=>a[R()*a.length|0],map=()=>one(Object.keys(maps));
 const pool={1:['Carioca','Renatin','Yago','Davi','Ruanzinho','Nicolas','Julião','Gleison','Sofia Steiger','Pindoretama','JP Duarte','Dominique','Finin','Saulo','Samuel','Tiro Certo','Danilo Nobre','Capudão','Vinícius','Otávio','Pedrin'],2:['Nicolas','Julião','Gleison','Sofia Steiger','Pindoretama','JP Duarte','Dominique','Finin','Saulo','Vinícius','Otávio'],3:['Samuel','Tiro Certo','Danilo Nobre','Gleison','Capudão']};
 function pick(go,hist){if(hist)return go();let d=screen('<h1>Escolha</h1><p id="info">Toque para ver os poderes</p>',[]);d.className='grid';let sel;
-Object.keys(C).forEach(n=>{let b=document.createElement('button');b.textContent=n;let ci=RF_CHAR[n];if(ci){b.style.backgroundImage=`linear-gradient(0deg,#090d18ee,#090d1844),url('assets/personagens/${ci}?v=6')`;b.style.backgroundSize='cover';b.style.backgroundPosition='center 22%';b.style.minHeight='112px';b.style.color='#fff';b.style.textShadow='0 2px 4px #000';}b.onclick=()=>{sel=n;$('#info').innerHTML=`<b>${n}</b>: ${C[n][6].map(k=>S[k][0]+' ('+S[k][2]+')').join(', ')}. Evolução: ${C[n][7]}<br>`;let g=document.createElement('button');g.textContent='Lutar com '+n;g.onclick=()=>go(n);$('#info').append(g);$('#info').scrollIntoView()};d.append(b)});let v=document.createElement('button');v.textContent='Voltar';v.onclick=modos;d.append(v)}
+Object.keys(C).forEach(n=>{let b=document.createElement('button');b.textContent=n;let ci=RF_CHAR[n];if(ci){b.style.backgroundImage=`linear-gradient(0deg,#090d18ee,#090d1844),url('assets/personagens/${ci}?v=8')`;b.style.backgroundSize='cover';b.style.backgroundPosition='center 22%';b.style.minHeight='112px';b.style.color='#fff';b.style.textShadow='0 2px 4px #000';}b.onclick=()=>{sel=n;$('#info').innerHTML=`<b>${n}</b>: ${C[n][6].map(k=>S[k][0]+' ('+S[k][2]+')').join(', ')}. Evolução: ${C[n][7]}<br>`;let g=document.createElement('button');g.textContent='Lutar com '+n;g.onclick=()=>go(n);$('#info').append(g);$('#info').scrollIntoView()};d.append(b)});let v=document.createElement('button');v.textContent='Voltar';v.onclick=modos;d.append(v)}
 function end(t,again){screen(`<h1>${t}</h1>`,[['Continuar',again],['Menu',menu]]).className='col'}
 function duel(n,df){fight(n,one(pool[df].filter(x=>x!=n)),map(),df,w=>end(w?'Vitória!':'Derrota',()=>duel(n,df)))}
 function inf(n,i=0){let list=['Capudão','Yago','Nicolas','Tiro Certo','Samuel'];fight(n,list[i],i==5?'IFCE':map(),i<2?1:i<4?2:3,w=>{if(!w)return end('Caiu na luta '+(i+1),()=>inf(n));if(i==5){ach('inf');return end('Você zerou o infinito!',menu)}end('Luta '+(i+1)+' vencida',()=>inf(n,i+1))})}
@@ -252,6 +252,6 @@ addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=1;if(!G)return;
 const joy=$('#joy');function mv(e){let r=joy.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/45,y=(e.clientY-r.top-r.height/2)/45;if(innerHeight>innerWidth)[x,y]=[y,-x];let m=Math.max(1,Math.hypot(x,y));J={x:x/m,y:y/m};$('#knob').style.transform=`translate(${J.x*35}px,${J.y*35}px)`}
 joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);mv(e)};joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))mv(e)};joy.onpointerup=joy.onpointercancel=()=>{J={x:0,y:0};$('#knob').style.transform=''};
 $('#quit').onclick=menu;menu();
-</script><script src="js/historia.js?v=6"></script>
-<script src="js/melhorias.js?v=6"></script>
+</script><script src="js/historia.js?v=8"></script>
+<script src="js/melhorias.js?v=8"></script>
 </body></html>
