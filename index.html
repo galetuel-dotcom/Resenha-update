@@ -125,6 +125,30 @@ button:active{transform:scale(.94)}
   text-shadow:0 2px 8px rgba(7,21,43,.85)!important;
 }
 
+/* Acabamento final das telas: somente os botões, sem painel de fundo */
+#ui:not(.menu-screen)>.col,
+#ui:not(.menu-screen)>.two,
+#ui:not(.menu-screen)>div[style]{
+  background:transparent!important;
+  background-color:transparent!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:12px!important;
+}
+/* Títulos com a tipografia de impacto do letreiro inicial, em branco */
+#ui:not(.menu-screen) h1{
+  font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif!important;
+  font-size:clamp(30px,4.5vw,42px)!important;
+  font-weight:900!important;
+  font-style:normal!important;
+  letter-spacing:1.2px!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  text-shadow:2px 3px 0 rgba(0,0,0,.72),0 0 10px rgba(0,0,0,.45)!important;
+}
+
 /* Cartões de personagens: contorno dourado externo e filete azul interno */
 #ui.grid{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 #ui.grid button{
