@@ -61,3 +61,58 @@ else if(/Lab|Sala|Corredor/.test(m)){X.globalAlpha=.35;ball((a*5+t*8)%800,(a*3+t
 else if(i<14){X.save();X.translate((a*9+t*(30+i*3))%850-25,(a*2+t*(25+i%4*9))%420);X.rotate(t*2+i);X.fillStyle=i%3?'#6fae3a':'#d9a23b';X.beginPath();X.ellipse(0,0,6,3,0,0,7);X.fill();X.restore()}}
 if(m=='Arena Final'){X.globalAlpha=.12+.1*Math.sin(t*3);X.fillStyle='#f22';X.beginPath();X.ellipse(400,372,350,55,0,0,7);X.fill()}
 X.restore()};
+
+
+// === UPDATE VISUAL E CONTROLES (preserva menus e mecânicas existentes) ===
+(function(){
+  const style=document.createElement('style');
+  style.textContent=`
+    html,body{overscroll-behavior:none;touch-action:pan-x pan-y}
+    #root{background:radial-gradient(ellipse at 50% 0%,#18304a 0%,#0b1220 48%,#080b13 100%);color:#f4f7ff;font-family:system-ui,-apple-system,sans-serif}
+    #ui{min-height:100%;box-sizing:border-box;padding:clamp(14px,3vw,34px);background:radial-gradient(circle at 15% 15%,#1c456044,transparent 32%),radial-gradient(circle at 85% 85%,#8b2e3b22,transparent 35%)}
+    #ui h1{font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;letter-spacing:1.5px;color:#f4f8ff;text-shadow:0 3px 0 #15283e,0 0 22px #42c7ff88;margin:12px 8px 20px}
+    #ui button{background:linear-gradient(145deg,#203c58,#142338);border:1px solid #65c8ed;border-bottom:3px solid #287b9f;border-radius:14px;color:#f7fbff;box-shadow:0 7px 18px #0006,inset 0 1px #ffffff20;padding:11px 15px;font-weight:800;letter-spacing:.2px}
+    #ui button:hover{background:linear-gradient(145deg,#2c5879,#19334e);border-color:#a1e8ff;box-shadow:0 0 20px #42c7ff55,0 8px 20px #0007}
+    #ui button:focus-visible,#btns button:focus-visible,#quit:focus-visible{outline:3px solid #ffe28a;outline-offset:3px}
+    #ui .grid button{background-color:#14243a;border:2px solid #4b9ec4;box-shadow:0 5px 16px #0007}
+    #ui .two{gap:10px;padding:8px}
+    #ui .col{padding:18px;max-width:820px;margin:12px auto;background:linear-gradient(145deg,#172b43dd,#0d1828ee);border:1px solid #4d9fc066;border-radius:22px;box-shadow:0 18px 48px #0008,inset 0 1px #ffffff12}
+    #game{background:linear-gradient(180deg,#0a1320aa,#060a12aa)}
+    #joy{background:radial-gradient(circle at 35% 30%,#42627b,#12283d 72%);border:2px solid #a1dfff;box-shadow:0 5px 22px #0009,inset 0 0 18px #8adfff33}
+    #knob{background:linear-gradient(145deg,#9cecff,#278bb9);box-shadow:0 3px 12px #0008,inset 0 1px #fff9}
+    #btns button{background:radial-gradient(circle at 35% 25%,#385875,#12243a 75%);border:2px solid #9bdcf2;box-shadow:0 4px 15px #0009,0 0 12px #4acaff33;color:#fff}
+    #quit{background:#17283c;border:1px solid #9bdcf2;border-radius:12px;box-shadow:0 4px 14px #0008}
+    canvas{touch-action:none}
+    @media(orientation:portrait){#ui{padding:10px}}
+  `;
+  document.head.appendChild(style);
+  // Evita zoom por duplo toque/duplo clique sem bloquear os comandos do jogo.
+  let lastTouch=0;
+  document.addEventListener('touchend',e=>{
+    const now=Date.now();
+    if(now-lastTouch<320)e.preventDefault();
+    lastTouch=now;
+  },{capture:true,passive:false});
+  document.addEventListener('dblclick',e=>e.preventDefault(),{capture:true});
+  ['gesturestart','gesturechange','gestureend'].forEach(type=>document.addEventListener(type,e=>e.preventDefault(),{passive:false}));
+  document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+  const vp=document.querySelector('meta[name="viewport"]');
+  if(vp)vp.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover');
+  // Aura flamejante em camadas durante transformação, sem alterar dano ou duração da habilidade.
+  const drawAuraBase=draw;
+  draw=function(f){
+    if(f.trans&&G){
+      const t=performance.now()/1000,cor=f.n==='Samuel'?'#ff385c':'#ffd45a',cor2=f.n==='Samuel'?'#a90035':'#ff6a24';
+      X.save();X.globalCompositeOperation='screen';
+      for(let i=0;i<18;i++){
+        const a=i*Math.PI*2/18+t*1.8,rad=31+Math.sin(t*5+i)*5;
+        const x=f.x+Math.cos(a)*rad,y=f.y-95+Math.sin(a)*rad*.65;
+        X.globalAlpha=.20+.18*(.5+.5*Math.sin(t*7+i));
+        X.fillStyle=i%2?cor:cor2;X.shadowColor=X.fillStyle;X.shadowBlur=18;
+        X.beginPath();X.moveTo(x-5,y+17);X.quadraticCurveTo(x-13,y-4,x+Math.sin(t*4+i)*7,y-27-Math.sin(t*6+i)*8);X.quadraticCurveTo(x+12,y-8,x+5,y+17);X.closePath();X.fill();
+      }
+      X.restore();
+    }
+    drawAuraBase(f);
+  };
+})();
