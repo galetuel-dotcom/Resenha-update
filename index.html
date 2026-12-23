@@ -43,6 +43,46 @@ button:active{transform:scale(.94)}
   #ui.grid button{width:145px!important;min-width:145px!important;height:100%!important;min-height:100px!important;max-height:160px;touch-action:pan-x}
 }
 
+/* Celular deitado: cinco personagens por fileira e rolagem real para baixo */
+@media(orientation:landscape){
+  #root{
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y;
+    overscroll-behavior-y:contain;
+    scroll-behavior:smooth;
+    height:100dvh!important;
+  }
+  #ui.grid{
+    display:grid!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:auto!important;
+    min-height:100%!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;
+    grid-auto-rows:clamp(105px,24vh,155px)!important;
+    gap:12px!important;
+    align-content:start!important;
+    padding:14px 18px 24px!important;
+    overflow:visible!important;
+    touch-action:pan-y!important;
+  }
+  #ui.grid h1,#ui.grid #info{grid-column:1/-1!important}
+  #ui.grid h1{position:relative!important;top:auto!important;left:auto!important}
+  #ui.grid #info{position:relative!important;top:auto!important;left:auto!important;max-width:none!important}
+  #ui.grid button{
+    width:100%!important;
+    min-width:0!important;
+    height:100%!important;
+    min-height:105px!important;
+    max-height:none!important;
+    touch-action:pan-y!important;
+  }
+}
 /* Identidade visual das telas internas: painel e botões no padrão dourado/azul do menu */
 #ui:not(.menu-screen)>.col,
 #ui:not(.menu-screen)>.two{
