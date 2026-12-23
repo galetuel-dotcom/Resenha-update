@@ -51,7 +51,7 @@ button:active{transform:scale(.94)}
   padding:18px!important;
   box-sizing:border-box;
 }
-#ui:not(.menu-screen):not(.grid) button:not(#quit):not(#btns button){
+#ui:not(.menu-screen) > :not(.grid) button:not(#quit):not(#btns button){
   background:linear-gradient(180deg,#173d72 0%,#0a2148 100%)!important;
   color:#fff!important;
   border:2px solid #ffd13d!important;
@@ -60,7 +60,7 @@ button:active{transform:scale(.94)}
   text-shadow:1px 2px 2px #06152c!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 0 #9a6810,0 5px 9px rgba(0,0,0,.35)!important;
 }
-#ui:not(.menu-screen):not(.grid) button:not(#quit):not(#btns button):first-of-type{
+#ui:not(.menu-screen) > :not(.grid) button:not(#quit):not(#btns button):first-of-type{
   background:linear-gradient(180deg,#ffe47a 0%,#f4b900 48%,#b97800 100%)!important;
   color:#101a31!important;
   border-color:#ffe36a!important;
@@ -69,15 +69,6 @@ button:active{transform:scale(.94)}
 }
 #ui:not(.menu-screen) h1{color:#ffe28a!important;text-shadow:2px 3px #5b260d,0 0 14px rgba(255,190,40,.45)!important}
 
-/* Seleção de lutadores: preservar retratos quadrados e visíveis */
-#ui.grid{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:8px!important}
-#ui.grid button{
-  width:125px!important;min-width:125px!important;height:125px!important;min-height:125px!important;
-  border-radius:12px!important;border:3px solid #42a9c7!important;
-  background-color:#101b36!important;background-size:cover!important;background-position:center 22%!important;
-  color:#fff!important;font-weight:900!important;text-shadow:0 2px 5px #000!important;
-  box-shadow:0 5px 12px rgba(0,0,0,.35)!important;
-}
 /* Arte original reinterpretada em tons quentes nas telas internas */
 #ui:not(.menu-screen){
   min-height:100%;
@@ -270,7 +261,7 @@ function modos(){screen('<h1>Modo</h1>',[['1v1',()=>screen('<h1>Dificuldade</h1>
 const one=a=>a[R()*a.length|0],map=()=>one(Object.keys(maps));
 const pool={1:['Carioca','Renatin','Yago','Davi','Ruanzinho','Nicolas','Julião','Gleison','Sofia Steiger','Pindoretama','JP Duarte','Dominique','Finin','Saulo','Samuel','Tiro Certo','Danilo Nobre','Capudão','Vinícius','Otávio','Pedrin'],2:['Nicolas','Julião','Gleison','Sofia Steiger','Pindoretama','JP Duarte','Dominique','Finin','Saulo','Vinícius','Otávio'],3:['Samuel','Tiro Certo','Danilo Nobre','Gleison','Capudão']};
 function pick(go,hist){if(hist)return go();let d=screen('<h1>Escolha</h1><p id="info">Toque para ver os poderes</p>',[]);d.className='grid';let sel;
-Object.keys(C).forEach(n=>{let b=document.createElement('button');b.textContent=n;let ci=RF_CHAR[n];if(ci){b.style.backgroundImage=`linear-gradient(0deg,#090d18bb,#090d1822),url('./assets/lutadores/${ci}?v=10')`;b.style.backgroundSize='cover';b.style.backgroundPosition='center 22%';b.style.width='125px';b.style.minWidth='125px';b.style.height='125px';b.style.minHeight='125px';b.style.borderRadius='12px';b.style.border='3px solid #42a9c7';b.style.color='#fff';b.style.textShadow='0 2px 4px #000';}b.onclick=()=>{sel=n;$('#info').innerHTML=`<b>${n}</b>: ${C[n][6].map(k=>S[k][0]+' ('+S[k][2]+')').join(', ')}. Evolução: ${C[n][7]}<br>`;let g=document.createElement('button');g.textContent='Lutar com '+n;g.onclick=()=>go(n);$('#info').append(g);$('#info').scrollIntoView()};d.append(b)});let v=document.createElement('button');v.textContent='Voltar';v.onclick=modos;d.append(v)}
+Object.keys(C).forEach(n=>{let b=document.createElement('button');b.textContent=n;let ci=RF_CHAR[n];if(ci){b.style.backgroundImage=`linear-gradient(0deg,#090d18bb,#090d1822),url('assets/personagens/${ci}?v=8')`;b.style.backgroundSize='cover';b.style.backgroundPosition='center 22%';b.style.minHeight='112px';b.style.color='#fff';b.style.textShadow='0 2px 4px #000';}b.onclick=()=>{sel=n;$('#info').innerHTML=`<b>${n}</b>: ${C[n][6].map(k=>S[k][0]+' ('+S[k][2]+')').join(', ')}. Evolução: ${C[n][7]}<br>`;let g=document.createElement('button');g.textContent='Lutar com '+n;g.onclick=()=>go(n);$('#info').append(g);$('#info').scrollIntoView()};d.append(b)});let v=document.createElement('button');v.textContent='Voltar';v.onclick=modos;d.append(v)}
 function end(t,again){screen(`<h1>${t}</h1>`,[['Continuar',again],['Menu',menu]]).className='col'}
 function duel(n,df){fight(n,one(pool[df].filter(x=>x!=n)),map(),df,w=>end(w?'Vitória!':'Derrota',()=>duel(n,df)))}
 function inf(n,i=0){let list=['Capudão','Yago','Nicolas','Tiro Certo','Samuel'];fight(n,list[i],i==5?'IFCE':map(),i<2?1:i<4?2:3,w=>{if(!w)return end('Caiu na luta '+(i+1),()=>inf(n));if(i==5){ach('inf');return end('Você zerou o infinito!',menu)}end('Luta '+(i+1)+' vencida',()=>inf(n,i+1))})}
