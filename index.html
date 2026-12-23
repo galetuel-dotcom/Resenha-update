@@ -41,12 +41,14 @@ button:active{transform:scale(.94)}
   #ui.grid button{width:125px;min-width:125px;min-height:112px;touch-action:pan-x}
 }
 
-/* Reaproveita a arte original do jogo como fundo das telas internas */
+/* Arte original reinterpretada em tons quentes nas telas internas */
 #ui:not(.menu-screen){
   min-height:100%;
   box-sizing:border-box;
-  background-color:#07152b;
-  background-image:linear-gradient(rgba(4,10,24,.48),rgba(4,10,24,.68)),url('./assets/tela-inicial.JPEG');
+  background-color:#24170d;
+  background-image:
+    linear-gradient(135deg,rgba(44,24,8,.66),rgba(91,48,12,.58) 48%,rgba(28,17,12,.76)),
+    url('./assets/tela-inicial.JPEG');
   background-size:cover;
   background-position:center;
   background-repeat:no-repeat;
