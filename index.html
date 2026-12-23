@@ -69,6 +69,39 @@ button:active{transform:scale(.94)}
 }
 #ui:not(.menu-screen) h1{color:#ffe28a!important;text-shadow:2px 3px #5b260d,0 0 14px rgba(255,190,40,.45)!important}
 
+
+/* Cartões de personagens: fotos retangulares como no layout original */
+#ui > .grid{
+  display:grid!important;
+  grid-auto-flow:column!important;
+  grid-auto-columns:125px!important;
+  grid-template-columns:none!important;
+  gap:6px!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:8px!important;
+}
+#ui > .grid button{
+  width:125px!important;
+  min-width:125px!important;
+  height:125px!important;
+  min-height:125px!important;
+  box-sizing:border-box!important;
+  border-radius:12px!important;
+  border:3px solid #42a9c7!important;
+  background-color:#101b36!important;
+  background-size:cover!important;
+  background-position:center 22%!important;
+  color:#fff!important;
+  font-weight:900!important;
+  text-shadow:0 2px 5px #000!important;
+  box-shadow:0 5px 12px rgba(0,0,0,.35)!important;
+}
+#ui > .grid button:first-of-type{
+  background-image:linear-gradient(0deg,#090d18bb,#090d1822),url('./assets/personagens/Carioca.webp?v=11')!important;
+}
 /* Arte original reinterpretada em tons quentes nas telas internas */
 #ui:not(.menu-screen){
   min-height:100%;
