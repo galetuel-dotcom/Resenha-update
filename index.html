@@ -32,16 +32,6 @@ button:active{transform:scale(.94)}
 /* menu inicial: posição dentro da área marcada */
 #root #ui.menu-screen>.col{position:absolute!important;left:65%!important;right:auto!important;top:39%!important;bottom:auto!important;width:29%!important;min-width:0!important;max-width:none!important;height:54%!important;margin:0!important;padding:0!important;transform:none!important;animation:none!important;display:flex!important;flex-direction:column;gap:2%}
 #root #ui.menu-screen>.col button{flex:1 1 0;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0 8px!important}
-/* rolagem da tela de seleção de personagens */
-/* A tela é rotacionada 90° no celular: a rolagem vertical visual usa o eixo X do layout. */
-@media(orientation:portrait){
-  #root{overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
-  #ui>.grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,minmax(112px,1fr));grid-auto-columns:minmax(125px,1fr);grid-template-columns:none;width:max-content;max-width:none;height:calc(100vw - 32px);max-height:calc(100vw - 32px);overflow:visible;align-content:stretch;gap:6px;padding:8px;box-sizing:border-box;touch-action:pan-x}
-  #ui>.grid button{min-width:125px;touch-action:pan-x}
-}
-@media(orientation:landscape){
-  #ui>.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));align-content:start;overflow:visible}
-}
 </style></head><body><div id="root"><div id="ui"></div>
 <div id="game" hidden><canvas id="c" width="1600" height="900"></canvas><div id="pad"><div id="joy"><div id="knob"></div></div><div id="btns"></div></div><button id="quit">✕ Menu</button></div></div>
 <script>
@@ -207,7 +197,7 @@ if(a.hp<=0||b.hp<=0){run++;let win=a.hp>0;if(win){save.xp+=50*diff;ach('v1');if(
 /* telas */
 const A={v1:'Primeiro sangue: vença uma luta',dif:'Casca grossa: vença no difícil',int:'Intocável: vença sem levar dano',gal:'Canja de galinha: derrote o Galetão',dan:'Sem suspensão: derrote Danilo Nobre',inf:'Lenda do IFCE: zere o infinito',his:'Fim da resenha: zere a história',n10:'Veterano: chegue ao nível 10',fio:'Por um fio: vença com menos de 10 de vida',cap:'Milagre: vença no difícil com o Capudão'};
 function ach(k){save.ach[k]=1;put()}
-function screen(h,list){run++;G=null;$('#game').hidden=true;$('#root').scrollTop=0;$('#ui').innerHTML=h+'<div></div>';let d=$('#ui').lastChild;list.forEach(([t,fn])=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{snd(440);fn()};d.append(b)});return d}
+function screen(h,list){run++;G=null;$('#game').hidden=true;$('#root').scrollTop=0;$('#ui').classList.remove('menu-screen');$('#ui').innerHTML=h+'<div></div>';let d=$('#ui').lastChild;list.forEach(([t,fn])=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{snd(440);fn()};d.append(b)});return d}
 function menu(){screen('',[['Jogar',modos],['Sobre a obra',sobre],['Conquistas',()=>screen('<h1>Conquistas</h1>'+Object.entries(A).map(([k,v])=>`<p>${save.ach[k]?'🏆':'🔒'} ${v}</p>`).join(''),[['Voltar',menu]])],['Opções',opts],['Sair',()=>screen('<h1>Até a próxima!</h1>',[['Voltar',menu]])]]).className='col';$('#ui').classList.add('menu-screen')}
 function sobre(){screen(`<h1>Sobre o RESENHA FIGHTERS</h1>
 <div style="max-width:760px;margin:12px auto;padding:16px;background:#111827;border:1px solid #32a041;border-radius:12px;text-align:left;line-height:1.55">
