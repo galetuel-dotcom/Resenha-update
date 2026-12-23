@@ -84,34 +84,41 @@ button:active{transform:scale(.94)}
     touch-action:pan-y!important;
   }
 }
-/* Identidade visual das telas internas: painel e botões no padrão dourado/azul do menu */
+/* Identidade visual: replicação do modelo de botões da tela inicial em todas as telas */
 #ui:not(.menu-screen)>.col,
 #ui:not(.menu-screen)>.two{
   background:linear-gradient(145deg,rgba(42,25,12,.82),rgba(18,22,35,.88))!important;
-  border:2px solid rgba(255,205,65,.72)!important;
+  border:1px solid rgba(255,209,61,.42)!important;
   border-radius:22px!important;
-  box-shadow:0 10px 30px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,232,160,.16)!important;
+  box-shadow:0 10px 30px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,232,160,.12)!important;
   padding:18px!important;
   box-sizing:border-box;
 }
-#ui:not(.menu-screen) > :not(.grid) button:not(#quit):not(#btns button){
+/* Mesmo azul-marinho, contorno dourado e formato arredondado do menu inicial */
+#ui:not(.menu-screen):not(.grid) button:not(#quit):not(#btns button){
+  box-sizing:border-box!important;
+  min-height:38px!important;
+  padding:5px 12px!important;
   background:linear-gradient(180deg,#173d72 0%,#0a2148 100%)!important;
   color:#fff!important;
+  font:italic 900 14px system-ui,sans-serif!important;
+  letter-spacing:.45px!important;
+  text-shadow:1px 2px 2px #06152c!important;
   border:2px solid #ffd13d!important;
   border-radius:999px!important;
-  font-weight:900!important;
-  text-shadow:1px 2px 2px #06152c!important;
+  clip-path:none!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 0 #9a6810,0 5px 9px rgba(0,0,0,.35)!important;
 }
-#ui:not(.menu-screen) > :not(.grid) button:not(#quit):not(#btns button):first-of-type{
+#ui:not(.menu-screen):not(.grid) button:not(#quit):not(#btns button):first-of-type{
   background:linear-gradient(180deg,#ffe47a 0%,#f4b900 48%,#b97800 100%)!important;
   color:#101a31!important;
-  border-color:#ffe36a!important;
+  border:2px solid #ffe36a!important;
   text-shadow:0 1px 0 rgba(255,255,255,.55)!important;
-  box-shadow:0 0 7px #ffd23f,0 0 17px rgba(255,190,20,.7),inset 0 2px 4px rgba(255,255,255,.65),0 4px 0 #875400!important;
+  box-shadow:0 0 7px #ffd23f,0 0 17px rgba(255,190,20,.9),0 0 30px rgba(255,173,0,.5),inset 0 2px 4px rgba(255,255,255,.65),0 4px 0 #875400!important;
 }
+#ui:not(.menu-screen):not(.grid) button:not(#quit):not(#btns button):hover{filter:brightness(1.12)}
+#ui:not(.menu-screen):not(.grid) button:not(#quit):not(#btns button):active{transform:translateY(2px);filter:brightness(1.2)}
 #ui:not(.menu-screen) h1{color:#ffe28a!important;text-shadow:2px 3px #5b260d,0 0 14px rgba(255,190,40,.45)!important}
-
 
 /* Cartões de personagens: contorno dourado externo e filete azul interno */
 #ui.grid{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
