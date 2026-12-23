@@ -11,11 +11,11 @@ if(luta&&f._hp>f.hp+.5){f._dano=T+200;tremor=T+180;faisca(f.x,f.y-110,'#fd3',14)
 const pe=f.y+8,ar=luta&&pe<355,anda=Math.abs(f.x-(f._x??f.x))+Math.abs(f.y-(f._y??f.y))>.4,ataca=f.atk>0;f._x=f.x;f._y=f.y;
 if(ataca&&!f._a)f._chute=!f._chute;f._a=ataca;
 const p=anda?Math.sin(T/90):0,c=anda?Math.cos(T/90):0;
-let t1=anda?-p*.32:-.06,t2=anda?p*.32:.1,j1=Math.max(0,c)*.8,j2=Math.max(0,-c)*.8,incl=anda?.09:Math.sin(T/400)*.02;
-if(ar){t1=.2;t2=.55;j1=.5;j2=.8;incl=.22}
+let t1=anda?-p*.32:-.06,t2=anda?p*.32:.1,j1=Math.max(0,c)*.8,j2=Math.max(0,-c)*.8,incl=anda?.025:Math.sin(T/400)*.008;
+if(ar){t1=.16;t2=.42;j1=.42;j2=.62;incl=.12}
 if(ataca){incl=.16;t1=f._chute?-1.45:-.4;j1=f._chute?.1:.3;t2=.35;j2=.2}
-if(f.stun>0)incl=Math.sin(T/60)*.15;
-if(T<f._dano)incl=-.25;
+if(f.stun>0)incl=Math.sin(T/60)*.08;
+if(T<f._dano)incl=-.12;
 if(luta){X.fillStyle='#0005';X.beginPath();X.ellipse(f.x,378,ar?20:34,7,0,0,7);X.fill();if(anda&&!ar&&Math.random()<.1)faisca(f.x,376,'#cbb8',1)}
 X.save();X.translate(f.x,pe);
 if(f.trans&&luta){const cs=f.n=='Samuel'?['#e01b2b','#16000a']:['#ffd84a','#4ac8ff'];for(let i=0;i<26;i++){const q=(T/700+i*.137)%1;X.globalAlpha=(1-q)*.75;ball(Math.sin(i*2.4+T/200)*(40-q*22),-q*H*1.15,9*(1-q)+2,cs[i&1])}}
@@ -33,7 +33,7 @@ const legWarp=(im)=>{const iw=im.width,sc=w/iw,cM=iw*.5,N=24,ph=T/90,sm=(a,b,x)=
   X.drawImage(im,cM,sy,iw-cM,sh,-w/2+cM*sc+sR*g,dy,(iw-cM)*sc,hg)}};
 const warpUp=(im,bot,piv)=>{const iw=im.width,sc=w/iw,cL=iw*.26,cR=iw*.74,N=30,ph=T/90,k=H/200,sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
  const pun=ataca&&!f._chute?Math.sin(Math.min(1,1-f.atk/.25)*Math.PI):0,hurt=T<f._dano;
- let kL=anda?Math.sin(ph)*.13*w:Math.sin(T/520)*.04*w, kR=anda?-Math.sin(ph)*.13*w:-Math.sin(T/520)*.04*w;
+ let kL=anda?Math.sin(ph)*.18*w:Math.sin(T/520)*.04*w, kR=anda?-Math.sin(ph)*.18*w:-Math.sin(T/520)*.04*w;
  if(pun){kR+=pun*.6*w;kL-=pun*.12*w}
  if(hurt){kL+=Math.sin(T/35)*.1*w;kR-=Math.sin(T/35)*.1*w}
  if(ar){kL-=.06*w;kR+=.06*w}
