@@ -37,11 +37,11 @@ button:active{transform:scale(.94)}
 @media(orientation:portrait){
   #root{overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;touch-action:none;scroll-behavior:auto;overscroll-behavior-x:contain;scroll-snap-type:none}
   /* O eixo X interno vira o eixo vertical visual porque #root está girado 90 graus */
-  #ui.grid{position:relative;box-sizing:border-box;width:max-content!important;min-width:100%;max-width:none!important;height:100%!important;min-height:100%!important;margin:0!important;padding:12px 10px 18px;display:grid!important;grid-auto-flow:column!important;grid-auto-columns:260px!important;grid-template-columns:none!important;grid-template-rows:repeat(5,minmax(0,1fr))!important;align-content:stretch;gap:9px 12px;overflow:visible;touch-action:pan-x}
-  #ui.grid button{scroll-snap-align:start}
-  #ui.grid h1{position:absolute;z-index:2;top:8px;left:12px;margin:0;font-size:25px;pointer-events:none}
-  #ui.grid #info{position:absolute;z-index:2;top:42px;left:12px;max-width:125px;margin:0;font-size:11px;pointer-events:none}
-  #ui.grid button{width:145px!important;min-width:145px!important;height:100%!important;min-height:100px!important;max-height:160px;touch-action:pan-x}
+  #ui > .grid{position:relative;box-sizing:border-box;width:max-content!important;min-width:100%;max-width:none!important;height:100%!important;min-height:100%!important;margin:0!important;padding:12px 10px 18px;display:grid!important;grid-auto-flow:column!important;grid-auto-columns:260px!important;grid-template-columns:none!important;grid-template-rows:repeat(5,minmax(0,1fr))!important;align-content:stretch;gap:9px 12px;overflow:visible;touch-action:pan-x}
+  #ui > .grid button{scroll-snap-align:start}
+  #ui > .grid h1{position:absolute;z-index:2;top:8px;left:12px;margin:0;font-size:25px;pointer-events:none}
+  #ui > .grid #info{position:absolute;z-index:2;top:42px;left:12px;max-width:125px;margin:0;font-size:11px;pointer-events:none}
+  #ui > .grid button{width:145px!important;min-width:145px!important;height:100%!important;min-height:100px!important;max-height:160px;touch-action:pan-x}
 }
 
 /* Celular deitado: cinco personagens por fileira e rolagem real para baixo */
@@ -55,7 +55,7 @@ button:active{transform:scale(.94)}
     scroll-behavior:smooth;
     height:100dvh!important;
   }
-  #ui.grid{
+  #ui > .grid{
     display:grid!important;
     box-sizing:border-box!important;
     width:100%!important;
@@ -72,10 +72,10 @@ button:active{transform:scale(.94)}
     overflow:visible!important;
     touch-action:pan-y!important;
   }
-  #ui.grid h1,#ui.grid #info{grid-column:1/-1!important}
-  #ui.grid h1{position:relative!important;top:auto!important;left:auto!important}
-  #ui.grid #info{position:relative!important;top:auto!important;left:auto!important;max-width:none!important}
-  #ui.grid button{
+  #ui > .grid h1,#ui > .grid #info{grid-column:1/-1!important}
+  #ui > .grid h1{position:relative!important;top:auto!important;left:auto!important}
+  #ui > .grid #info{position:relative!important;top:auto!important;left:auto!important;max-width:none!important}
+  #ui > .grid button{
     width:100%!important;
     min-width:0!important;
     height:100%!important;
@@ -95,7 +95,7 @@ button:active{transform:scale(.94)}
   box-sizing:border-box;
 }
 /* Botões iguais aos da tela inicial */
-#ui:not(.menu-screen):not(.grid) button:not(#quit):not(#btns button){
+#ui:not(.menu-screen) > :not(.grid) button:not(#quit):not(#btns button){
   box-sizing:border-box!important;
   min-height:38px!important;
   padding:5px 12px!important;
@@ -109,15 +109,15 @@ button:active{transform:scale(.94)}
   clip-path:none!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 0 #9a6810,0 5px 9px rgba(0,0,0,.35)!important;
 }
-#ui:not(.menu-screen):not(.grid) button:not(#quit):not(#btns button):first-of-type{
+#ui:not(.menu-screen) > :not(.grid) button:not(#quit):not(#btns button):first-of-type{
   background:linear-gradient(180deg,#ffe47a 0%,#f4b900 48%,#b97800 100%)!important;
   color:#101a31!important;
   border:2px solid #ffe36a!important;
   text-shadow:0 1px 0 rgba(255,255,255,.55)!important;
   box-shadow:0 0 7px #ffd23f,0 0 17px rgba(255,190,20,.9),0 0 30px rgba(255,173,0,.5),inset 0 2px 4px rgba(255,255,255,.65),0 4px 0 #875400!important;
 }
-#ui:not(.menu-screen):not(.grid) button:not(#quit):not(#btns button):hover{filter:brightness(1.12)}
-#ui:not(.menu-screen):not(.grid) button:not(#quit):not(#btns button):active{transform:translateY(2px);filter:brightness(1.2)}
+#ui:not(.menu-screen) > :not(.grid) button:not(#quit):not(#btns button):hover{filter:brightness(1.12)}
+#ui:not(.menu-screen) > :not(.grid) button:not(#quit):not(#btns button):active{transform:translateY(2px);filter:brightness(1.2)}
 #ui:not(.menu-screen) h1{
   color:#ffe28a!important;
   font:900 32px system-ui,sans-serif!important;
@@ -150,8 +150,8 @@ button:active{transform:scale(.94)}
 }
 
 /* Cartões de personagens: contorno dourado externo e filete azul interno */
-#ui.grid{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-#ui.grid button{
+#ui > .grid{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#ui > .grid button{
   box-sizing:border-box!important;
   border:3px solid #f5c342!important;
   border-radius:12px!important;
