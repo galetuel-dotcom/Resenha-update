@@ -41,14 +41,15 @@ button:active{transform:scale(.94)}
   #ui.grid button{width:125px;min-width:125px;min-height:112px;touch-action:pan-x}
 }
 
-/* Fundo ilustrado das telas após o menu inicial; mantém cards e fotos dos personagens */
+/* Reaproveita a arte original do jogo como fundo das telas internas */
 #ui:not(.menu-screen){
   min-height:100%;
   box-sizing:border-box;
   background-color:#07152b;
-  background-image:linear-gradient(rgba(4,10,24,.48),rgba(4,10,24,.72)),url('./assets/cenarios/IFCE.jpg');
+  background-image:linear-gradient(rgba(4,10,24,.48),rgba(4,10,24,.68)),url('./assets/tela-inicial.JPEG');
   background-size:cover;
   background-position:center;
+  background-repeat:no-repeat;
   background-attachment:scroll;
 }
 </style></head><body><div id="root"><div id="ui"></div>
