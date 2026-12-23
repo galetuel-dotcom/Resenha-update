@@ -172,6 +172,14 @@ button:active{transform:scale(.94)}
   background-repeat:no-repeat;
   background-attachment:scroll;
 }
+
+/* Tela temporária do Modo História: preservar integralmente o conteúdo da campanha */
+#ui.maintenance-screen{position:relative!important;width:100%!important;height:100%!important;min-height:100%!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:14px!important;padding:24px!important;overflow:auto!important;background:#000!important;background-image:none!important;color:#fff!important}
+#ui.maintenance-screen h1{margin:0 0 8px!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-align:center!important;font:900 clamp(26px,4vw,42px) system-ui,sans-serif!important;text-shadow:none!important}
+#ui.maintenance-screen p{margin:0 0 18px!important;color:#fff!important;font:600 clamp(15px,2vw,20px) system-ui,sans-serif!important;text-align:center!important}
+#ui.maintenance-screen>.col{display:flex!important;justify-content:center!important;width:min(280px,80%)!important;padding:0!important}
+#ui.maintenance-screen>.col button{width:100%!important;min-height:44px!important;background:#000!important;color:#fff!important;border:2px solid #fff!important;border-radius:8px!important;box-shadow:none!important;text-shadow:none!important;font:700 15px system-ui,sans-serif!important}
+#ui.maintenance-screen>.col button:hover{background:#222!important;box-shadow:none!important}
 </style></head><body><div id="root"><div id="ui"></div>
 <div id="game" hidden><canvas id="c" width="1600" height="900"></canvas><div id="pad"><div id="joy"><div id="knob"></div></div><div id="btns"></div></div><button id="quit">✕ Menu</button></div></div>
 <script>
@@ -347,7 +355,8 @@ function sobre(){screen(`<h1>Sobre o RESENHA FIGHTERS</h1>
 <p>Os cenários também são artes ilustrativas produzidas para ambientar o jogo.</p>
 </div>`,[['Voltar',menu]]).className='col'}
 function opts(){screen('<h1>Opções</h1>',[['Som: '+(save.som?'ligado':'desligado'),()=>{save.som^=1;put();opts()}],['Voltar',menu]]).className='col'}
-function modos(){screen('<h1>Modo</h1>',[['1v1',()=>screen('<h1>Dificuldade</h1>',[['Fácil',()=>pick(n=>duel(n,1))],['Médio',()=>pick(n=>duel(n,2))],['Difícil',()=>pick(n=>duel(n,3))],['Voltar',modos]]).className='col'],['Infinito',()=>pick(inf)],['História',chapters],['Voltar',menu]]).className='col'}
+function storyMaintenance(){screen('<h1>Modo História em manutenção</h1><p>Estamos trabalhando para liberar em breve.</p>',[['Voltar',modos]]).className='col';$('#ui').classList.add('maintenance-screen')}
+function modos(){screen('<h1>Modo</h1>',[['1v1',()=>screen('<h1>Dificuldade</h1>',[['Fácil',()=>pick(n=>duel(n,1))],['Médio',()=>pick(n=>duel(n,2))],['Difícil',()=>pick(n=>duel(n,3))],['Voltar',modos]]).className='col'],['Infinito',()=>pick(inf)],['História',storyMaintenance],['Voltar',menu]]).className='col'}
 const one=a=>a[R()*a.length|0],map=()=>one(Object.keys(maps));
 const pool={1:['Carioca','Renatin','Yago','Davi','Ruanzinho','Nicolas','Julião','Gleison','Sofia Steiger','Pindoretama','JP Duarte','Dominique','Finin','Saulo','Samuel','Tiro Certo','Danilo Nobre','Capudão','Vinícius','Otávio','Pedrin'],2:['Nicolas','Julião','Gleison','Sofia Steiger','Pindoretama','JP Duarte','Dominique','Finin','Saulo','Vinícius','Otávio'],3:['Samuel','Tiro Certo','Danilo Nobre','Gleison','Capudão']};
 function pick(go,hist){if(hist)return go();let d=screen('<h1>Escolha</h1><p id="info">Toque para ver os poderes</p>',[]);d.className='grid';let sel;
