@@ -355,7 +355,7 @@ function sobre(){screen(`<h1>Sobre o RESENHA FIGHTERS</h1>
 <p>Os cenários também são artes ilustrativas produzidas para ambientar o jogo.</p>
 </div>`,[['Voltar',menu]]).className='col'}
 function opts(){screen('<h1>Opções</h1>',[['Som: '+(save.som?'ligado':'desligado'),()=>{save.som^=1;put();opts()}],['Voltar',menu]]).className='col'}
-function storyMaintenance(){screen('<h1>Modo História em manutenção</h1><p>Estamos trabalhando para liberar em breve.</p>',[['Voltar',menu]]).className='col';$('#ui').classList.add('maintenance-screen')}
+function storyMaintenance(){screen('<h1>Modo História em manutenção</h1><p>Estamos trabalhando para liberar em breve.</p>',[['Voltar',()=>location.reload()]]).className='col';$('#ui').classList.add('maintenance-screen')}
 function modos(){screen('<h1>Modo</h1>',[['1v1',()=>screen('<h1>Dificuldade</h1>',[['Fácil',()=>pick(n=>duel(n,1))],['Médio',()=>pick(n=>duel(n,2))],['Difícil',()=>pick(n=>duel(n,3))],['Voltar',modos]]).className='col'],['Infinito',()=>pick(inf)],['História',storyMaintenance],['Voltar',menu]]).className='col'}
 const one=a=>a[R()*a.length|0],map=()=>one(Object.keys(maps));
 const pool={1:['Carioca','Renatin','Yago','Davi','Ruanzinho','Nicolas','Julião','Gleison','Sofia Steiger','Pindoretama','JP Duarte','Dominique','Finin','Saulo','Samuel','Tiro Certo','Danilo Nobre','Capudão','Vinícius','Otávio','Pedrin'],2:['Nicolas','Julião','Gleison','Sofia Steiger','Pindoretama','JP Duarte','Dominique','Finin','Saulo','Vinícius','Otávio'],3:['Samuel','Tiro Certo','Danilo Nobre','Gleison','Capudão']};
