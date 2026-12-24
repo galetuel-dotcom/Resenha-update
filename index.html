@@ -252,7 +252,7 @@ if(by){d*=by.dm*(by.trans?1.2:1);if(by.n=='Finin')d*=.65;if(by.n=='Julião'&&o.n
 if(both){o.sh=Math.max(0,o.sh-d);o.hp-=d}else{let a=Math.min(o.sh,d);o.sh-=a;o.hp-=d-a}
 if(o.me)G.hit=1;if(both)ring(o.x,o.y-40);say('-'+Math.round(d),o.x,o.y-80,'#f66');for(let i=0;i<6;i++)T.push({t:'•',x:o.x,y:o.y-40,col:'#fc3',l:.3,vx:R()*300-150,vy:R()*300-150});sfx('hit')}
 function shot(f,o,k,d,sp,extra={}){let a=Math.atan2(o.y-f.y,o.x-f.x)+(extra.a||0);B.push({x:f.x+f.face*25,y:f.y-45,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,k,d,f,l:3,...extra})}
-function minion(f,name,hp,d,col){let m={owner:f,c:col&&[0,col,M,'longo',P,name=='Karoline'?'gordo':''],walk:0,face:1,n:name,x:f.x+R()*80-40,y:f.y-R()*60,hp,sh:0,d,col,cool:1,safe:0,ref:0,dm:1};F.push(m)}
+function minion(f,name,hp,d,col){let m={owner:f,c:col&&[0,col,M,'longo',P,name=='Karoline'?'gordo':''],walk:0,face:1,n:name,x:f.x+(name=='Karoline'?45:name=='Geovanna'?-45:R()*80-40),y:f.y-R()*60,hp,sh:0,d,col,cool:1,safe:0,ref:0,dm:1};F.push(m)}
 function use(f,k){let o=foe(f);if(!G||G.say||f.stun>0||f.cd[k]>0||!o)return;f.cd[k]=S[k][1];let dist=Math.hypot(o.x-f.x,o.y-f.y);f.atk=.25;
 if(k!='soco'&&k!='esq'&&f.me)say(S[k][0],f.x,f.y-110,'#ff6');k=='ult'||k=='tiro'?sfx('especial'):k=='soco'?sfx('soco'):k=='esq'?sfx('esq'):snd(500,.15);
 switch(k){
@@ -326,7 +326,7 @@ X.restore();if(!(f.inv>0)||f.me){txt((f.gal?'Galetão':f.trans&&f.n=='Yago'?'OGA
 function ball(x,y,r,c){X.fillStyle=c;X.beginPath();X.arc(x,y,r,0,7);X.fill()}
 function line(c,w,...ps){X.strokeStyle=c;X.lineWidth=w;X.lineCap=X.lineJoin='round';ps.forEach(p=>{X.beginPath();X.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)X.lineTo(p[i],p[i+1]);X.stroke()})}
 function step(d){let [me]=F;
-for(let f of [...F]){f.safe-=d;f.ref-=d;if(f.owner){let o=foe(f.owner);let a=Math.atan2(o.y-f.y,o.x-f.x);f.x+=Math.cos(a)*110*d;f.y+=Math.sin(a)*110*d;f.cool-=d;f.walk+=d*8;f.face=o.x>f.x?1:-1;if(f.cool<0&&Math.hypot(o.x-f.x,o.y-f.y)<50){hurt(o,f.d,f);f.cool=1}continue}
+for(let f of [...F]){f.safe-=d;f.ref-=d;if(f.owner){let o=foe(f.owner);let a=Math.atan2(o.y-f.y,o.x+(f.n=='Karoline'?42:f.n=='Geovanna'?-42:0)-f.x);f.x+=Math.cos(a)*110*d;f.y+=Math.sin(a)*110*d;f.cool-=d;f.walk+=d*8;f.face=o.x>f.x?1:-1;if(f.cool<0&&Math.hypot(o.x-f.x,o.y-f.y)<50){hurt(o,f.d,f);f.cool=1}continue}
 let o=foe(f);for(let k in f.cd)f.cd[k]-=d*(f.boost>0?1.2:1);for(let k of['inv','stun','boost','wall','atk','roll','ak','down'])f[k]-=d;
 let sp=230*(f.boost>0?1.2:1)*(f.trans?1.1:1);
 if(f.n=='Pedrin')sp*=.75;if(o.n=='Danilo Nobre')sp*=.8;if(f.n=='Renatin'&&o.n=='Sofia Steiger')sp*=.7;if(f.n=='Sofia Steiger'&&o.n=='Renatin')sp*=.85;if(f.n=='Carioca'&&o.n=='Pindoretama')sp*=.75;
@@ -452,6 +452,6 @@ const joy=$('#joy');function mv(e){let r=joy.getBoundingClientRect(),x=(e.client
 joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);mv(e)};joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))mv(e)};joy.onpointerup=joy.onpointercancel=()=>{J={x:0,y:0};$('#knob').style.transform=''};
 $('#quit').onclick=menu;menu();
 </script><script src="js/historia.js?v=8"></script>
-<script src="js/melhorias.js?v=9"></script>
+<script src="js/melhorias.js?v=11"></script><script src="js/carioca.js?v=2"></script>
 <script src="js/atualizacao.js?v=5"></script>
 </body></html>
