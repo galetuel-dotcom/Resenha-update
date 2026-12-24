@@ -1,7 +1,7 @@
 // Animação do Carioca com quadros desenhados (andar, correr e golpe)
 (() => {
   const carrega = n => { const i = new Image(); i.src = `assets/anim/carioca_${n}.webp?v=2`; return i; };
-  const andar = carrega('andar'), correr = carrega('correr'), pulo = carrega('pulo'), briga = carrega('luta'), base = draw;
+  const andar = carrega('andar'), correr = carrega('correr'), pulo = carrega('pulo'), briga = carrega('luta'), arma = carrega('ak'), base = draw;
   const ALTURA = 510; // altura do boneco em pé, em pixels da folha
   draw = function (f) {
     if (f.n !== 'Carioca' || !andar.naturalWidth || !correr.naturalWidth) return base(f);
@@ -25,12 +25,18 @@
       else if (t < f._cdano + 180) { folha = briga; q = 3; }
       else if (!mexeu) { folha = briga; q = 0; }
     }
-    const w = folha.width / 4, h = folha.height, e = H / ALTURA, pe = f.y + 8;
+    let colunas = 4, altura = ALTURA;
+    if (luta && f.ak > 0 && arma.naturalWidth) { // saca, mira e atira com a AK
+      const passou = 3 - f.ak;
+      folha = arma; colunas = 6; altura = 345;
+      q = passou < .45 ? Math.min(3, Math.floor(passou / .1125)) : 4 + Math.floor(t / 85) % 2;
+    }
+    const w = folha.width / colunas, h = folha.height, e = H / altura, pe = f.y + 8;
     if (luta) { X.fillStyle = '#0005'; X.beginPath(); X.ellipse(f.x, 378, 34, 7, 0, 0, 7); X.fill(); }
     X.save(); X.translate(f.x, pe);
     X.globalAlpha = f.inv > 0 ? (f.me ? .35 : .05) : 1;
     // andando, olha pro lado que vai; parado ou golpeando, olha pro adversário
-    X.scale(mexeu && !(f.atk > 0) && Math.abs(f.vx) > 20 ? Math.sign(f.vx) : f.face, 1);
+    X.scale(folha !== arma && mexeu && !(f.atk > 0) && Math.abs(f.vx) > 20 ? Math.sign(f.vx) : f.face, 1);
     if (f.down > 0) { X.translate(-H * .1, -18); X.rotate(-1.5); }
     if (f.roll > 0) { X.translate(0, -H / 2); X.rotate(t / 55); X.translate(0, H / 2); }
     
