@@ -1,7 +1,7 @@
 // Animação do Carioca com quadros desenhados (andar, correr e golpe)
 (() => {
-  const carrega = n => { const i = new Image(); i.src = `assets/anim/carioca_${n}.webp?v=1`; return i; };
-  const andar = carrega('andar'), correr = carrega('correr'), base = draw;
+  const carrega = n => { const i = new Image(); i.src = `assets/anim/carioca_${n}.webp?v=2`; return i; };
+  const andar = carrega('andar'), correr = carrega('correr'), pulo = carrega('pulo'), briga = carrega('luta'), base = draw;
   const ALTURA = 510; // altura do boneco em pé, em pixels da folha
   draw = function (f) {
     if (f.n !== 'Carioca' || !andar.naturalWidth || !correr.naturalWidth) return base(f);
@@ -13,15 +13,27 @@
     const rapido = Math.hypot(f.vx || 0, f.vy || 0) > 150;
     let folha = andar, q = 0;
     if (mexeu) { folha = rapido ? correr : andar; q = rapido ? 1 + Math.floor(t / 100) % 3 : Math.floor(t / 130) % 4; }
+    if (luta && pulo.naturalWidth) {
+      if (f.y < 362) { folha = pulo; q = Math.abs(f.pz || 0) < 300 ? 2 : 1; f._pousou = t + 130; } // no ar
+      else if (t < f._pousou) { folha = pulo; q = 3; } // aterrissagem
+    }
+    if (!mexeu && !(f.atk > 0) && !(luta && f.y < 362) && pulo.naturalWidth) { folha = pulo; q = 3; } // parado: guarda
     if (f.atk > 0) { folha = correr; q = 2; }
+    if (briga.naturalWidth && !(f.y < 362)) { // guarda, soco, dano e recuperação
+      if (t < f._cdano) { folha = briga; q = 2; }
+      else if (f.atk > 0) { folha = briga; q = f.atk > .2 ? 0 : 1; }
+      else if (t < f._cdano + 180) { folha = briga; q = 3; }
+      else if (!mexeu) { folha = briga; q = 0; }
+    }
     const w = folha.width / 4, h = folha.height, e = H / ALTURA, pe = f.y + 8;
     if (luta) { X.fillStyle = '#0005'; X.beginPath(); X.ellipse(f.x, 378, 34, 7, 0, 0, 7); X.fill(); }
     X.save(); X.translate(f.x, pe);
     X.globalAlpha = f.inv > 0 ? (f.me ? .35 : .05) : 1;
-    X.scale(f.face, 1);
+    // andando, olha pro lado que vai; parado ou golpeando, olha pro adversário
+    X.scale(mexeu && !(f.atk > 0) && Math.abs(f.vx) > 20 ? Math.sign(f.vx) : f.face, 1);
     if (f.down > 0) { X.translate(-H * .1, -18); X.rotate(-1.5); }
     if (f.roll > 0) { X.translate(0, -H / 2); X.rotate(t / 55); X.translate(0, H / 2); }
-    if (t < f._cdano) X.rotate(-.12);
+    
     const k = f.atk > 0 ? Math.min(1, Math.max(0, 1 - f.atk / .25)) : 0;
     const pu = f.atk > 0 ? (k < .25 ? -k * 2 : Math.sin((k - .25) / .75 * Math.PI)) : 0;
     const salto = mexeu ? Math.abs(Math.sin(t / (rapido ? 75 : 105))) : 0;
