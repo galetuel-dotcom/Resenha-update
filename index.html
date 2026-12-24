@@ -284,7 +284,7 @@ case'trai':say('MORREU?...',f.x,f.y-100,'#aaa');f.hp+=30;f.sh+=30;f.boost=8;brea
 case'tiro':shot(f,o,'tiro',40,1100,{both:1,a:R()<.9?0:.3});G.shake=.25;break;
 case'reflexo':f.ref=5;break;
 case'ult':for(let i=-3;i<=3;i++)shot(f,o,U[f.n][1],7,520,{a:i*.14,stun:f.n=='Dominique'?.6:0});say(U[f.n][0]+'!',f.x,f.y-135,'#fd3');ring(f.x,f.y-40);G.shake=.3;break;case'rejeita':f.wall=3;say('NEGADO!',f.x,f.y-100,'#f44')}}
-function trans(f){if(!f||f.trans||!G)return;f.trans=1;f.sk.push('ult');f.me&&btn('ult');ring(f.x,f.y-40);let n=f.n=='Samuel'?30:20;f.max+=n;f.hp+=n;f.sh+=n;say(f.c[7]+'!',f.x,f.y-130,'#f55');G.shake=.5;sfx('trans');if(f.n=='Samuel')f.gal=2}
+function trans(f){if(!f||f.trans||!G)return;f.trans=1;if(f.n!='Carioca'){f.sk.push('ult');f.me&&btn('ult')}ring(f.x,f.y-40);let n=f.n=='Samuel'?30:20;f.max+=n;f.hp+=n;f.sh+=n;say(f.c[7]+'!',f.x,f.y-130,'#f55');G.shake=.5;sfx('trans');if(f.n=='Samuel')f.gal=2}
 /* luta */
 const maps={IFCE:['#8fd0f0','#32a041'],Pátio:['#8fd0f0','#32a041'],Laboratório:['#263b56','#243a52'],Corredor:['#6b7890','#48546a'],'Sala de aula':['#8b9aa9','#45566b'],Quadra:['#87b7d8','#287b50'],Piscina:['#7ecbff','#2a8fd8'],'Mata-Galinha':['#f0a860','#8a5a2b'],Favela:['#3b2a55','#555'],Rua:['#c5b4a1','#555'],Praia:['#ffc58a','#e8cf8a'],'Arena Final':['#161322','#4a2537'],'Acesso IFCE':['#f0a76c','#555'],'Mata-Galinha à noite':['#121a35','#44334a']};
 function box(x,y,w,h,c){X.fillStyle=c;X.fillRect(x,y,w,h)}
@@ -336,7 +336,7 @@ else{let ranged=f.sk.length>3||f.n=='Tiro Certo',dx=o.x-f.x,want=f.n=='Tiro Cert
 if(R()<d*[0,.7,1.4,2.2][G.diff]){let c=f.sk.filter(k=>!(f.cd[k]>0)&&k!='esq'&&(k!='soco'||Math.abs(dx)<75));if(c.length)use(f,c[R()*c.length|0])}
 if(f.hp<f.max*.5&&G.diff>1)trans(f)}
 if(f.stun>0)ix=iy=0;if(!(f.roll>0)){f.vx+=(ix*sp-f.vx)*Math.min(1,d*9);f.vy+=(iy*sp-f.vy)*Math.min(1,d*9)}else if(Math.hypot(o.x-f.x,o.y-f.y)<50){hurt(o,20,f);f.roll=0}
-f.x=Math.max(30,Math.min(770,f.x+f.vx*d));f.y=Math.max(130,Math.min(365,f.y+f.vy*d));f.walk+=Math.abs(f.vx)*d/14;if(!(f.roll>0))f.face=o.x>f.x?1:-1;
+f.x=Math.max(30,Math.min(770,f.x+f.vx*d));if(f.y>=365&&iy<-.5&&!(f.stun>0))f.pz=-620;f.pz=(f.pz||0)+1600*d;f.y=Math.min(365,f.y+f.pz*d);if(f.y>=365)f.pz=0;f.walk+=Math.abs(f.vx)*d/14;if(!(f.roll>0))f.face=o.x>f.x?1:-1;
 if(f.inv>0&&Math.abs(f.vx)>40&&R()<.25)T.push({t:'●',x:f.x,y:f.y,col:'#2227',l:.6});
 if(f.gal){f.gal-=d;if(f.gal<=0){f.gal=30;for(let i=0;i<3;i++)minion(f,'Galinha',20,5)}}}
 for(let b of B){b.l-=d;b.vy+=(b.g||0)*d;b.x+=b.vx*d;b.y+=b.vy*d;
@@ -452,6 +452,6 @@ const joy=$('#joy');function mv(e){let r=joy.getBoundingClientRect(),x=(e.client
 joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);mv(e)};joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))mv(e)};joy.onpointerup=joy.onpointercancel=()=>{J={x:0,y:0};$('#knob').style.transform=''};
 $('#quit').onclick=menu;menu();
 </script><script src="js/historia.js?v=8"></script>
-<script src="js/melhorias.js?v=11"></script><script src="js/carioca.js?v=2"></script>
+<script src="js/melhorias.js?v=11"></script><script src="js/carioca.js?v=6"></script>
 <script src="js/atualizacao.js?v=5"></script>
 </body></html>
