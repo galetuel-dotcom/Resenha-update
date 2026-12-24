@@ -2,11 +2,11 @@
 (() => {
   // folha: [quantidade de quadros, linha do chão em pixels]
   const INFO = {
-    andar: [4, 413], correr: [4, 364], luta: [5, 479], pulo: [4, 316], rolar: [4, 316], trans: [5, 463],
+    andar: [4, 413], correr: [4, 364], luta: [5, 479], pulo: [4, 341], rolar: [4, 316], trans: [5, 463],
     aandar: [4, 417], acorrer: [4, 370], aluta: [4, 393], apulo: [4, 332]
   };
   const Q = {};
-  Object.keys(INFO).forEach(n => { Q[n] = new Image(); Q[n].src = `assets/anim/pedrin_${n}.webp?v=1`; });
+  Object.keys(INFO).forEach(n => { Q[n] = new Image(); Q[n].src = `assets/anim/pedrin_${n}.webp?v=2`; });
   const ALTURA = 400, TRANS = 1100, base = draw;
   draw = function (f) {
     if (f.n !== 'Pedrin' || f.owner || !Object.values(Q).every(i => i.naturalWidth)) return base(f);
