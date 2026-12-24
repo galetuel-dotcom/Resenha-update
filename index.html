@@ -332,7 +332,8 @@ let sp=230*(f.boost>0?1.2:1)*(f.trans?1.1:1);
 if(f.n=='Pedrin')sp*=.75;if(o.n=='Danilo Nobre')sp*=.8;if(f.n=='Renatin'&&o.n=='Sofia Steiger')sp*=.7;if(f.n=='Sofia Steiger'&&o.n=='Renatin')sp*=.85;if(f.n=='Carioca'&&o.n=='Pindoretama')sp*=.75;
 if(f.n=='Samuel'&&!f.gal&&o.n=='Dominique'&&Math.abs(o.x-f.x)<250)sp*=.55;
 let ix=0,iy=0;if(f.me){ix=J.x+(!!keys.d||!!keys.arrowright)-(!!keys.a||!!keys.arrowleft);iy=J.y+(!!keys.s||!!keys.arrowdown)-(!!keys.w||!!keys.arrowup)}
-else{let ranged=f.sk.length>3||f.n=='Tiro Certo',dx=o.x-f.x,want=f.n=='Tiro Certo'?300:ranged&&f.ai%6<3?220:55;f.ai=(f.ai||0)+d;ix=Math.abs(dx)>want?Math.sign(dx):Math.abs(dx)<want-40?-Math.sign(dx):0;iy=Math.sign(o.y-f.y)*.6;sp*=G.diff==1?.5:G.diff==2?.7:.82;if(o.inv>0){ix=Math.sin(f.ai*2);iy=0}
+else{let ranged=f.sk.length>3||f.n=='Tiro Certo',dx=o.x-f.x,want=f.n=='Tiro Certo'?300:ranged&&f.ai%6<3?220:55;f.ai=(f.ai||0)+d;ix=Math.abs(dx)>want?Math.sign(dx):Math.abs(dx)<want-40?-Math.sign(dx):0;iy=(o.y<364||o.pz<0)?0:Math.sign(o.y-f.y)*.6;sp*=G.diff==1?.5:G.diff==2?.7:.82;if(o.inv>0){ix=Math.sin(f.ai*2);iy=0}
+if(f._botJumpCd==null)f._botJumpCd=1.5+R()*1.5;f._botJumpCd-=d;if(f._botJumpCd<=0){let perto=Math.abs(dx)<(ranged?240:330),chance=G.diff==1?.18:G.diff==2?.32:.48;if(perto&&f.y>=365&&!(f.pz<0)&&f.stun<=0&&R()<chance)f.pz=-620;f._botJumpCd=1.4+R()*2.4}
 if(R()<d*[0,.7,1.4,2.2][G.diff]){let c=f.sk.filter(k=>!(f.cd[k]>0)&&k!='esq'&&(k!='soco'||Math.abs(dx)<75));if(c.length)use(f,c[R()*c.length|0])}
 if(f.hp<f.max*.5&&G.diff>1)trans(f)}
 if(f.stun>0)ix=iy=0;if(!(f.roll>0)){f.vx+=(ix*sp-f.vx)*Math.min(1,d*9);f.vy+=(iy*sp-f.vy)*Math.min(1,d*9)}else if(Math.hypot(o.x-f.x,o.y-f.y)<50){hurt(o,20,f);f.roll=0}
