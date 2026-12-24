@@ -238,7 +238,7 @@ Vinícius:[200,'#eee','#b77b55','cacheado','#17100d','oculos',['off','rima'],'G�
 Otávio:[200,'#171717','#b77b55','cacheado','#17100d','oculos',['soco','bola'],'Tigrezo'],
 Pedrin:[200,'#eee','#b77b55','cacheado','#17100d','',['off','biblia','rolar'],'Louvor']};
 /* skill:[botão,recarga s,descrição] */
-const S={soco:['Soco',.45],esq:['Esquiva',.5],off:['👻 Resenha off',30,'fica invisível 4s'],sup:['👻 Off Supremo',40,'invisível 10s'],ak:['AK-47',20,'rajada de 3s'],duo:['Chamar as duas',60,'Geovana e Karoline ajudam'],charme:['Lábia',18,'deixa o rival bobo por 2s'],bola:['Chute',3,'bola potente'],falta:['Faltei aula',12,'some, cura e surge atrás'],cura:['Cura do amor',18,'recupera 35'],corte:['Cortada',4,'bola de vôlei veloz'],sec:['3 SECs',5,'atira 3 troféus'],rima:['Rima',10,'onda sonora que atordoa'],basquete:['Enterrada',5,'bola que quica'],textao:['Textão',9,'mensagens que atordoam'],agua:['Jato',7,'água empurra'],prancha:['Prancha',6,'arremessa prancha'],biblia:['Versículos',5,'papéis com versículos'],rolar:['Bolar',9,'rola pra cima'],girassol:['Girassol',4,'três girassóis'],esquivao:['Liso demais',14,'intocável 3s'],muralha:['Defesaça',14,'pega e devolve tudo 3s'],meleca:['Meleca',14,'paralisa 2,5s'],granada:['Granada',8,'pode explodir nele mesmo'],carrinho:['Carrinho',7,'investida'],trai:['Traição',60,'finge morrer e cura 30+30'],tiro:['Tiro',5,'40 de vida e 40 de escudo'],reflexo:['Reflexo',10,'desvia de tudo por 5s'],rejeita:['REJEITADO',12,'anula ataques 3s; cancela resenha off']};
+const S={soco:['Soco',.45],esq:['Esquiva',.5],off:['👻 Resenha off',30,'fica invisível 4s'],sup:['👻 Off Supremo',40,'invisível 10s'],ak:['AK-47',20,'rajada de 3s'],duo:['Chamar o ovo',60,'Silas entra na briga'],charme:['Lábia',18,'deixa o rival bobo por 2s'],bola:['Chute',3,'bola potente'],falta:['Faltei aula',12,'some, cura e surge atrás'],cura:['Cura do amor',18,'recupera 35'],corte:['Cortada',4,'bola de vôlei veloz'],sec:['3 SECs',5,'atira 3 troféus'],rima:['Rima',10,'onda sonora que atordoa'],basquete:['Enterrada',5,'bola que quica'],textao:['Textão',9,'mensagens que atordoam'],agua:['Jato',7,'água empurra'],prancha:['Prancha',6,'arremessa prancha'],biblia:['Versículos',5,'papéis com versículos'],rolar:['Bolar',9,'rola pra cima'],girassol:['Girassol',4,'três girassóis'],esquivao:['Liso demais',14,'intocável 3s'],muralha:['Defesaça',14,'pega e devolve tudo 3s'],meleca:['Meleca',14,'paralisa 2,5s'],granada:['Granada',8,'pode explodir nele mesmo'],carrinho:['Carrinho',7,'investida'],trai:['Traição',60,'finge morrer e cura 30+30'],tiro:['Tiro',5,'40 de vida e 40 de escudo'],reflexo:['Reflexo',10,'desvia de tudo por 5s'],rejeita:['REJEITADO',12,'anula ataques 3s; cancela resenha off']};
 const U={Carioca:['AK-47 e reforço','⚡'],Renatin:['Lábia Suprema','💫'],Yago:['Superchute','⚽'],Davi:['FalteI o ano','📚'],Ruanzinho:['Amor Supremo','💘'],Nicolas:['Triple Ice','🏐'],'Julião':['Tricampeão da SEC','🏆'],Gleison:['Cremosada','🎵'],'Sofia Steiger':['Ace Triplo','🏐'],Pindoretama:['Chuva de Áudios','📱'],'JP Duarte':['Estratégia','♟️'],Dominique:['Primavera','🌻'],Finin:['Só Capa','🎯'],Saulo:['Paredão','🥅'],Samuel:['Galetão','🔥'],'Tiro Certo':['Mira Final','💥'],'Danilo Nobre':['Negado','📋'],Capudão:['Capa 3','💥'],Vinícius:['Gênio da Resenha','🧠'],Otávio:['Grito do Tigre','🐯'],Pedrin:['Louvor','🎸']};
 S.ult=['★ Especial',12];
 function ring(x,y){for(let i=0;i<24;i++)T.push({t:'✦',x,y,col:'#ffd54a',l:.5,vx:Math.cos(i/4)*260,vy:Math.sin(i/4)*260})}
@@ -260,7 +260,7 @@ case'soco':if(dist<75){hurt(o,f.trans?11:8,f);o.vx+=f.face*200;if(f.n=='Tiro Cer
 case'esq':f.vx=(J.x&&f.me?Math.sign(J.x):-f.face)*650;f.safe=.3;break;
 case'off':case'sup':if(F.some(p=>p.n=='Danilo Nobre'&&p!=f)){say('TE ACHEI!',f.x,f.y-100,'#f44');break}f.inv=k=='sup'?10:4;break;
 case'ak':f.ak=3;for(let i=0;i<15;i++)setTimeout(()=>{if(run&&F.includes(f)){shot(f,foe(f),'•',3,800,{a:R()*.16-.08,vis:f.n=='Carioca'?150:0});snd(300,.05)}},450+i*170);break;
-case'duo':minion(f,'Geovanna',25,4,'#16a5a5');minion(f,'Karoline',25,4,'#e0457b');break;
+case'duo':minion(f,'Silas',50,8,'#7a4327');break;
 case'charme':if(dist<260){o.stun=2;say('💘',o.x,o.y-100)}break;
 case'bola':shot(f,o,'⚽',18,560);break;
 case'falta':say('cadê o Davi?',f.x,f.y-90);f.safe=1.5;f.inv=1.5;f.x=Math.max(40,Math.min(760,o.x-o.face*60));f.y=o.y;f.hp=Math.min(f.max,f.hp+15);break;
@@ -326,7 +326,7 @@ X.restore();if(!(f.inv>0)||f.me){txt((f.gal?'Galetão':f.trans&&f.n=='Yago'?'OGA
 function ball(x,y,r,c){X.fillStyle=c;X.beginPath();X.arc(x,y,r,0,7);X.fill()}
 function line(c,w,...ps){X.strokeStyle=c;X.lineWidth=w;X.lineCap=X.lineJoin='round';ps.forEach(p=>{X.beginPath();X.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)X.lineTo(p[i],p[i+1]);X.stroke()})}
 function step(d){let [me]=F;
-for(let f of [...F]){f.safe-=d;f.ref-=d;if(f.owner){let o=foe(f.owner);let a=Math.atan2(o.y-f.y,o.x+(f.n=='Karoline'?42:f.n=='Geovanna'?-42:0)-f.x);f.x+=Math.cos(a)*110*d;f.y+=Math.sin(a)*110*d;f.cool-=d;f.walk+=d*8;f.face=o.x>f.x?1:-1;if(f.cool<0&&Math.hypot(o.x-f.x,o.y-f.y)<50){hurt(o,f.d,f);f.cool=1}continue}
+for(let f of [...F]){f.safe-=d;f.ref-=d;if(f.owner&&f.n=='Silas'){let o=foe(f.owner),dx=o.x-f.x;f.y=365;f.andando=Math.abs(dx)>45;if(f.andando)f.x+=Math.sign(dx)*110*d;f.face=dx>0?1:-1;f.cool-=d;if(f.cool<0&&Math.hypot(dx,o.y-f.y)<50){hurt(o,f.d,f);f.cool=1;f.bateu=performance.now()+320}continue}if(f.owner){let o=foe(f.owner);let a=Math.atan2(o.y-f.y,o.x+(f.n=='Karoline'?42:f.n=='Geovanna'?-42:0)-f.x);f.x+=Math.cos(a)*110*d;f.y+=Math.sin(a)*110*d;f.cool-=d;f.walk+=d*8;f.face=o.x>f.x?1:-1;if(f.cool<0&&Math.hypot(o.x-f.x,o.y-f.y)<50){hurt(o,f.d,f);f.cool=1}continue}
 let o=foe(f);for(let k in f.cd)f.cd[k]-=d*(f.boost>0?1.2:1);for(let k of['inv','stun','boost','wall','atk','roll','ak','down'])f[k]-=d;
 let sp=230*(f.boost>0?1.2:1)*(f.trans?1.1:1);
 if(f.n=='Pedrin')sp*=.75;if(o.n=='Danilo Nobre')sp*=.8;if(f.n=='Renatin'&&o.n=='Sofia Steiger')sp*=.7;if(f.n=='Sofia Steiger'&&o.n=='Renatin')sp*=.85;if(f.n=='Carioca'&&o.n=='Pindoretama')sp*=.75;
@@ -455,5 +455,5 @@ joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);mv(e)};joy.onpointermov
 $('#quit').onclick=menu;menu();
 </script><script src="js/historia.js?v=8"></script>
 <script src="js/melhorias.js?v=11"></script><script src="js/carioca.js?v=7"></script>
-<script src="js/atualizacao.js?v=5"></script>
+<script src="js/atualizacao.js?v=5"></script><script src="js/silas.js?v=1"></script>
 </body></html>
