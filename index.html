@@ -180,6 +180,20 @@ button:active{transform:scale(.94)}
 #ui.maintenance-screen>.col{display:flex!important;justify-content:center!important;width:min(280px,80%)!important;padding:0!important}
 #ui.maintenance-screen>.col button{width:100%!important;min-height:44px!important;background:#000!important;color:#fff!important;border:2px solid #fff!important;border-radius:8px!important;box-shadow:none!important;text-shadow:none!important;font:700 15px system-ui,sans-serif!important}
 #ui.maintenance-screen>.col button:hover{background:#222!important;box-shadow:none!important}
+/* Telas de texto com rolagem (Sobre a obra e Conquistas) */
+#root.rolagem{overflow-x:hidden!important;overflow-y:auto!important;touch-action:none!important}
+#root.rolagem #ui{padding-bottom:12px}
+#root.rolagem #ui>.col{position:sticky;bottom:0;z-index:3;padding:6px!important;background:linear-gradient(transparent,#07152bf2 45%)!important}
+.conq-barra{position:relative;max-width:420px;height:22px;margin:4px auto 12px;border:2px solid #ffd13d;border-radius:99px;background:#07152bcc;overflow:hidden}
+.conq-barra i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#b97800,#ffe47a)}
+.conq-barra b{position:relative;font:900 12px/22px system-ui;text-shadow:0 1px 3px #000}
+.conq{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;max-width:760px;margin:0 auto;padding:0 14px}
+.conq p{display:grid;grid-template-columns:44px 1fr;align-items:center;margin:0;padding:9px 12px;text-align:left;background:#07152bd9;border:2px solid #3b4d75;border-radius:14px}
+.conq span{grid-row:1/3;font-size:28px;filter:grayscale(1);opacity:.7}
+.conq small{color:#b9c6e4}
+.conq p.ok{border-color:#ffd13d;background:linear-gradient(135deg,#6b4b00ee,#0a2148ee);box-shadow:0 0 12px #ffd13d88}
+.conq p.ok span{filter:none;opacity:1}
+.conq p.ok b{color:#ffe28a}
 </style></head><body><div id="root"><div id="ui"></div>
 <div id="game" hidden><canvas id="c" width="1600" height="900"></canvas><div id="pad"><div id="joy"><div id="knob"></div></div><div id="btns"></div></div><button id="quit">✕ Menu</button></div></div>
 <script>
@@ -345,15 +359,16 @@ if(a.hp<=0||b.hp<=0){run++;let win=a.hp>0;if(win){save.xp+=50*diff;ach('v1');if(
 /* telas */
 const A={v1:'Primeiro sangue: vença uma luta',dif:'Casca grossa: vença no difícil',int:'Intocável: vença sem levar dano',gal:'Canja de galinha: derrote o Galetão',dan:'Sem suspensão: derrote Danilo Nobre',inf:'Lenda do IFCE: zere o infinito',his:'Fim da resenha: zere a história',n10:'Veterano: chegue ao nível 10',fio:'Por um fio: vença com menos de 10 de vida',cap:'Milagre: vença no difícil com o Capudão'};
 function ach(k){save.ach[k]=1;put()}
-function screen(h,list){run++;G=null;$('#game').hidden=true;$('#root').scrollTop=0;$('#ui').classList.remove('menu-screen');$('#ui').innerHTML=h+'<div></div>';let d=$('#ui').lastChild;list.forEach(([t,fn])=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{snd(440);fn()};d.append(b)});return d}
-function menu(){screen('',[['Jogar',modos],['Sobre a obra',sobre],['Conquistas',()=>screen('<h1>Conquistas</h1>'+Object.entries(A).map(([k,v])=>`<p>${save.ach[k]?'🏆':'🔒'} ${v}</p>`).join(''),[['Voltar',menu]])],['Opções',opts],['Sair',()=>screen('<h1>Até a próxima!</h1>',[['Voltar',menu]])]]).className='col';$('#ui').classList.add('menu-screen')}
+function screen(h,list){run++;G=null;$('#game').hidden=true;$('#root').scrollTop=0;$('#root').scrollLeft=0;$('#root').classList.remove('rolagem');$('#ui').classList.remove('menu-screen');$('#ui').innerHTML=h+'<div></div>';let d=$('#ui').lastChild;list.forEach(([t,fn])=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{snd(440);fn()};d.append(b)});return d}
+function menu(){screen('',[['Jogar',modos],['Sobre a obra',sobre],['Conquistas',conquistas],['Opções',opts],['Sair',()=>screen('<h1>Até a próxima!</h1>',[['Voltar',menu]])]]).className='col';$('#ui').classList.add('menu-screen')}
+function conquistas(){const L=Object.entries(A),tem=L.filter(([k])=>save.ach[k]).length;screen(`<h1>🏆 Conquistas 🏆</h1><div class="conq-barra"><i style="width:${tem/L.length*100}%"></i><b>${tem} de ${L.length} liberadas</b></div><div class="conq">${L.map(([k,v])=>{const [t,d]=v.split(': '),ok=save.ach[k];return`<p class="${ok?'ok':''}"><span>${ok?'🏆':'🔒'}</span><b>${t}</b><small>${d}</small></p>`}).join('')}</div>`,[['Voltar',menu]]).className='col';$('#root').classList.add('rolagem')}
 function sobre(){screen(`<h1>Sobre o RESENHA FIGHTERS</h1>
 <div style="max-width:760px;margin:12px auto;padding:16px;background:#111827;border:1px solid #32a041;border-radius:12px;text-align:left;line-height:1.55">
 <p><b>Obra de ficção e entretenimento.</b></p>
 <p>Todos os lutadores apresentados neste jogo são personagens fictícios. As ilustrações dos personagens foram geradas pelo ChatGPT com inteligência artificial, a partir das orientações criativas do projeto. Elas não são fotografias, retratos nem representações visuais de pessoas reais.</p>
 <p>Os nomes funcionam como identificadores dos personagens dentro do universo fictício de RESENHA FIGHTERS. Diálogos, rivalidades, poderes, relações e acontecimentos pertencem à narrativa do jogo e não devem ser interpretados como afirmações sobre pessoas fora da obra.</p>
 <p>Os cenários também são artes ilustrativas produzidas para ambientar o jogo.</p>
-</div>`,[['Voltar',menu]]).className='col'}
+</div>`,[['Voltar',menu]]).className='col';$('#root').classList.add('rolagem')}
 function opts(){screen('<h1>Opções</h1>',[['Som: '+(save.som?'ligado':'desligado'),()=>{save.som^=1;put();opts()}],['Voltar',menu]]).className='col'}
 function storyMaintenance(){screen('<h1>Modo História em manutenção</h1><p>Estamos trabalhando para liberar em breve.</p>',[['Voltar',()=>location.reload()]]).className='col';$('#ui').classList.add('maintenance-screen')}
 function modos(){screen('<h1>Modo</h1>',[['1v1',()=>screen('<h1>Dificuldade</h1>',[['Fácil',()=>pick(n=>duel(n,1))],['Médio',()=>pick(n=>duel(n,2))],['Difícil',()=>pick(n=>duel(n,3))],['Voltar',modos]]).className='col'],['Infinito',()=>pick(inf)],['História',storyMaintenance],['Voltar',menu]]).className='col'}
@@ -404,6 +419,15 @@ function chap(i){let [,m,me,en,df,pre,mid,post]=story[i];talk(pre,m,me,en,()=>fi
 // Na tela girada 90 graus, o gesto vertical do dedo precisa mover o scroll horizontal interno.
 let pickTouchY=null;
 const rootScroll=$('#root');
+// Sobre a obra e Conquistas: arrastar o dedo rola o texto, mesmo com a tela girada.
+let toque=null;
+rootScroll.addEventListener('touchstart',e=>{toque=rootScroll.classList.contains('rolagem')&&e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+rootScroll.addEventListener('touchmove',e=>{
+  if(!toque||!rootScroll.classList.contains('rolagem'))return;
+  const {clientX:x,clientY:y}=e.touches[0];
+  rootScroll.scrollTop+=matchMedia('(orientation: portrait)').matches?x-toque[0]:toque[1]-y;
+  toque=[x,y];e.preventDefault();
+},{passive:false});
 rootScroll.addEventListener('touchstart',e=>{
   if($('#ui').classList.contains('grid') && e.touches.length===1) pickTouchY=e.touches[0].clientY;
 },{passive:true});
@@ -429,5 +453,5 @@ joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);mv(e)};joy.onpointermov
 $('#quit').onclick=menu;menu();
 </script><script src="js/historia.js?v=8"></script>
 <script src="js/melhorias.js?v=9"></script>
-<script src="js/atualizacao.js?v=3"></script>
+<script src="js/atualizacao.js?v=4"></script>
 </body></html>
