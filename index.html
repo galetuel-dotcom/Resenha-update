@@ -259,7 +259,7 @@ switch(k){
 case'soco':if(dist<75){hurt(o,f.trans?11:8,f);o.vx+=f.face*200;if(f.n=='Tiro Certo'){o.stun=o.down=.8;say('DERRUBOU',o.x,o.y-100)}}break;
 case'esq':f.vx=(J.x&&f.me?Math.sign(J.x):-f.face)*650;f.safe=.3;break;
 case'off':case'sup':if(F.some(p=>p.n=='Danilo Nobre'&&p!=f)){say('TE ACHEI!',f.x,f.y-100,'#f44');break}f.inv=k=='sup'?10:4;break;
-case'ak':f.ak=3;for(let i=0;i<15;i++)setTimeout(()=>{if(run&&F.includes(f)){shot(f,foe(f),'•',3,800,{a:R()*.16-.08});snd(300,.05)}},i*200);break;
+case'ak':f.ak=3;for(let i=0;i<15;i++)setTimeout(()=>{if(run&&F.includes(f)){shot(f,foe(f),'•',3,800,{a:R()*.16-.08,vis:f.n=='Carioca'?150:0});snd(300,.05)}},450+i*170);break;
 case'duo':minion(f,'Geovanna',25,4,'#16a5a5');minion(f,'Karoline',25,4,'#e0457b');break;
 case'charme':if(dist<260){o.stun=2;say('💘',o.x,o.y-100)}break;
 case'bola':shot(f,o,'⚽',18,560);break;
@@ -332,8 +332,9 @@ let sp=230*(f.boost>0?1.2:1)*(f.trans?1.1:1);
 if(f.n=='Pedrin')sp*=.75;if(o.n=='Danilo Nobre')sp*=.8;if(f.n=='Renatin'&&o.n=='Sofia Steiger')sp*=.7;if(f.n=='Sofia Steiger'&&o.n=='Renatin')sp*=.85;if(f.n=='Carioca'&&o.n=='Pindoretama')sp*=.75;
 if(f.n=='Samuel'&&!f.gal&&o.n=='Dominique'&&Math.abs(o.x-f.x)<250)sp*=.55;
 let ix=0,iy=0;if(f.me){ix=J.x+(!!keys.d||!!keys.arrowright)-(!!keys.a||!!keys.arrowleft);iy=J.y+(!!keys.s||!!keys.arrowdown)-(!!keys.w||!!keys.arrowup)}
-else{let ranged=f.sk.length>3||f.n=='Tiro Certo',dx=o.x-f.x,want=f.n=='Tiro Certo'?300:ranged&&f.ai%6<3?220:G.diff==3?38:55;f.ai=(f.ai||0)+d;ix=Math.abs(dx)>want?Math.sign(dx):Math.abs(dx)<want-40?-Math.sign(dx):0;iy=(o.y<364||o.pz<0)?0:Math.sign(o.y-f.y)*.6;sp*=G.diff==1?.5:G.diff==2?.7:1.02;if(o.inv>0){ix=Math.sin(f.ai*2);iy=0}
-if(f._botJumpCd==null)f._botJumpCd=1.5+R()*1.5;f._botJumpCd-=d;if(f._botJumpCd<=0){let perto=Math.abs(dx)<(ranged?240:330),chance=G.diff==1?.18:G.diff==2?.32:.48;if(perto&&f.y>=365&&!(f.pz<0)&&f.stun<=0&&R()<chance)f.pz=-620;f._botJumpCd=1.4+R()*2.4}
+else{let ranged=f.sk.length>3||f.n=='Tiro Certo',dx=o.x-f.x,want=f.n=='Tiro Certo'?300:ranged&&f.ai%6<3?220:G.diff==3?38:55;f.ai=(f.ai||0)+d;ix=Math.abs(dx)>want?Math.sign(dx):Math.abs(dx)<want-40?-Math.sign(dx):0;iy=0;sp*=G.diff==1?.5:G.diff==2?.7:1.02;if(o.inv>0){ix=Math.sin(f.ai*2);iy=0}
+if(o.y<340&&Math.abs(dx)<120&&G.diff>1)ix=-Math.sign(dx);
+for(const b of B){if(b.f==f||b._visto||(f.x-b.x)*b.vx<=0||Math.abs(f.x-b.x)>230||Math.abs(f.y-40-b.y)>50)continue;b._visto=1;if(f.y>=365&&!(f.stun>0)&&R()<[0,.25,.5,.75][G.diff])f.pz=-620}
 if(R()<d*[0,.7,1.4,3.8][G.diff]){let c=f.sk.filter(k=>!(f.cd[k]>0)&&k!='esq'&&(k!='soco'||Math.abs(dx)<(G.diff==3?115:75)));if(c.length)use(f,c[R()*c.length|0])}
 if(f.hp<f.max*.5&&G.diff>1)trans(f)}
 if(f.stun>0)ix=iy=0;if(!(f.roll>0)){f.vx+=(ix*sp-f.vx)*Math.min(1,d*9);f.vy+=(iy*sp-f.vy)*Math.min(1,d*9)}else if(Math.hypot(o.x-f.x,o.y-f.y)<50){hurt(o,20,f);f.roll=0}
@@ -348,7 +349,7 @@ let was=o.ref>0||o.safe>0;hurt(o,b.d,b.f,b.both);if(!was&&!o.owner){if(b.stun)o.
 B=B.filter(b=>b.l>0&&b.x>-20&&b.x<820);F=F.filter((f,i)=>i<2||f.hp>0&&f.owner);
 for(let t of T){t.l-=d;t.x+=(t.vx||0)*d;t.y+=(t.vy??-30)*d}T=T.filter(t=>t.l>0)}
 function render(){X.save();if(G.shake>0){G.shake-=.016;X.translate(R()*10-5,R()*10-5)}bg(G.map);F.forEach(draw);
-for(let b of B)if(b.k=='tiro'){X.shadowColor='#fa0';X.shadowBlur=25;line('#f80',10,[b.x-b.vx*.08,b.y-b.vy*.08,b.x,b.y]);line('#fff',4,[b.x-b.vx*.05,b.y-b.vy*.05,b.x,b.y]);X.shadowBlur=0}else txt(b.k,b.x,b.y,b.k=='•'?20:28,'#fd3');
+for(let b of B)if(b.k=='tiro'){X.shadowColor='#fa0';X.shadowBlur=25;line('#f80',10,[b.x-b.vx*.08,b.y-b.vy*.08,b.x,b.y]);line('#fff',4,[b.x-b.vx*.05,b.y-b.vy*.05,b.x,b.y]);X.shadowBlur=0}else txt(b.k,b.x,b.y-(b.vis||0),b.k=='•'?20:28,'#fd3');
 T.forEach(t=>txt(t.t,t.x,t.y,t.t.length>30?14:17,t.col));
 F.slice(0,2).forEach((f,i)=>{let x=i?490:20;box(x,12,290,14,'#000a');box(x,12,290*Math.max(0,f.hp)/f.max,14,'#e33');box(x,30,290,8,'#000a');box(x,30,290*Math.max(0,f.sh)/f.max,8,'#3bf');txt(f.n+' '+Math.max(0,Math.ceil(f.hp)),x+145,53,14)});X.restore()}
 function hud(){let f=F[0];[...$('#btns').children].forEach(b=>{let k=b.dataset.k,c=f.cd[k];b.textContent=k=='t'?(f.trans?'Evoluído':'⚡ Evoluir'):S[k][0]+(c>.6?' '+Math.ceil(c):'');b.style.opacity=(k=='t'?f.trans:c>0)?.45:1})}
@@ -453,6 +454,6 @@ const joy=$('#joy');function mv(e){let r=joy.getBoundingClientRect(),x=(e.client
 joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);mv(e)};joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))mv(e)};joy.onpointerup=joy.onpointercancel=()=>{J={x:0,y:0};$('#knob').style.transform=''};
 $('#quit').onclick=menu;menu();
 </script><script src="js/historia.js?v=8"></script>
-<script src="js/melhorias.js?v=11"></script><script src="js/carioca.js?v=6"></script>
+<script src="js/melhorias.js?v=11"></script><script src="js/carioca.js?v=7"></script>
 <script src="js/atualizacao.js?v=5"></script>
 </body></html>
