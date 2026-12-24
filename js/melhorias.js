@@ -23,30 +23,12 @@ X.globalAlpha=f.inv>0?(f.me?.35:.05):1;X.scale(f.face,1);
 if(f.down>0){X.translate(-H*.1,-18);X.rotate(-1.5)}
 if(f.roll>0){X.translate(0,-H/2);X.rotate(T/55);X.translate(0,H/2)}
 const corpo=T<f._dano&&(T/50&1)?s.dano:s.a;
-const faixa=(im,a,b,piv)=>X.drawImage(im,0,a*alt,im.width,(b-a)*alt,-w/2,(a-piv)*H,w,(b-a)*H);
-const pu=ataca?Math.sin(Math.min(1,1-f.atk/.25)*Math.PI):0;
-const legWarp=(im)=>{const iw=im.width,sc=w/iw,cM=iw*.5,N=24,ph=T/90,sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
- let sL=anda?Math.sin(ph)*.16*w:0,sR=anda?-Math.sin(ph)*.16*w:0;
- if(pu&&f._chute)sL-=pu*.35*w;
- for(let i=0;i<N;i++){const r0=.55+.45*i/N,r1=.55+.45*(i+1)/N,g=sm(.56,1,(r0+r1)/2),sy=r0*alt,sh=(r1-r0)*alt+1,dy=(r0-1)*H,hg=(r1-r0)*H+.6;
-  X.drawImage(im,0,sy,cM,sh,-w/2+sL*g,dy,cM*sc,hg);
-  X.drawImage(im,cM,sy,iw-cM,sh,-w/2+cM*sc+sR*g,dy,(iw-cM)*sc,hg)}};
-const warpUp=(im,bot,piv)=>{const iw=im.width,sc=w/iw,cL=iw*.26,cR=iw*.74,N=30,ph=T/90,k=H/200,sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
- const pun=ataca&&!f._chute?Math.sin(Math.min(1,1-f.atk/.25)*Math.PI):0,hurt=T<f._dano;
- let kL=anda?Math.sin(ph)*.18*w:Math.sin(T/520)*.04*w, kR=anda?-Math.sin(ph)*.18*w:-Math.sin(T/520)*.04*w;
- if(pun){kR+=pun*.6*w;kL-=pun*.12*w}
- if(hurt){kL+=Math.sin(T/35)*.1*w;kR-=Math.sin(T/35)*.1*w}
- if(ar){kL-=.06*w;kR+=.06*w}
- const bob=(anda?-Math.abs(Math.sin(ph))*2.2:Math.sin(T/420)*1.2)*k;
- for(let i=0;i<N;i++){const t0=bot*i/N,t1=bot*(i+1)/N,g=sm(.12,.5,(t0+t1)/2),sy=t0*alt,sh=(t1-t0)*alt+1,dy=(t0-piv)*H+bob,hg=(t1-t0)*H+.6;
-  X.drawImage(im,0,sy,cL,sh,-w/2+kL*g,dy,cL*sc,hg);
-  X.drawImage(im,cL-2,sy,cR-cL+4,sh,-w/2+(cL-2)*sc,dy,(cR-cL+4)*sc,hg);
-  X.drawImage(im,cR,sy,iw-cR,sh,-w/2+cR*sc+kR*g,dy,(iw-cR)*sc,hg)}};
-const perna=(im,a,b)=>{X.save();X.translate(0,-.44*H);X.rotate(a);faixa(im,.55,.78,.56);X.translate(0,.2*H);X.rotate(b);faixa(im,.75,1,.76);X.restore()};
-const saia=f.n=='Davi';
-if(!saia)legWarp(corpo);
-if(ataca&&!f._chute){line(f.c[1],H*.07,[0,-.74*H,.16*H,-.69*H]);line(f.c[2],H*.048,[.16*H,-.69*H,.36*H,-.71*H]);ball(.38*H,-.71*H,H*.038,f.c[2])}
-X.save();if(saia){X.rotate(incl*.5);warpUp(corpo,1,1)}else{X.translate(0,-.44*H);X.rotate(incl);warpUp(corpo,.58,.56)}X.restore();
+// personagem inteiro: passo com quique e amassa/estica, recuo e investida no golpe, rastro na corrida
+const k=ataca?Math.min(1,Math.max(0,1-f.atk/.25)):0,pu=ataca?(k<.25?-k*2:Math.sin((k-.25)/.75*Math.PI)):0;
+const passo=Math.sin(T/95),salto=anda?Math.abs(passo):0,estica=anda?(salto-.5)*.07:Math.sin(T/380)*.015;
+const desenha=(dx,al)=>{X.save();X.globalAlpha*=al;X.translate(dx+pu*H*.14,-salto*H*.05);X.rotate((anda?passo*.07:Math.sin(T/700)*.012)+pu*.16+(ar?.1:0)+(T<f._dano?-.18:0)+(f.stun>0?Math.sin(T/60)*.12:0));X.scale(1-estica+pu*.06,1+estica-pu*.04);X.drawImage(corpo,-w/2,-H,w,H);X.restore()};
+if(Math.hypot(f.vx||0,f.vy||0)>260){desenha(-44,.18);desenha(-22,.32)}
+desenha(0,1);
 if(ataca){X.strokeStyle='#fffb';X.lineWidth=5;X.beginPath();X.arc(.32*H,(f._chute?-.46:-.71)*H,22,-1.2,1.2);X.stroke()}
 X.restore();
 if(luta&&(!(f.inv>0)||f.me)){txt(f.gal?'Galetão':f.trans&&f.n=='Yago'?'OGAY':f.trans&&f.n=='Gleison'?'Cremosinho':f.n,f.x,pe-H-8,13,f.me?'#7f7':'#f88');if(f.stun>0)txt('💫',f.x,pe-H-26,18)}};
