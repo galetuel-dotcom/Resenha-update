@@ -227,7 +227,7 @@ Gleison:[200,'#c52b2b','#a9714b','longo','#17100d','cava',['off','rima','basquet
 'Sofia Steiger':[200,'#e6b51e','#f0c59c','tranca','#c88b42','',['sup','corte'],'Resenha Off Supremo'],
 Pindoretama:[200,'#171717','#c98d68','longo','#17100d','',['off','textao'],'Resenha Off'],
 'JP Duarte':[200,'#eee','#d39a70','baguncado','#65452f','',['soco'],'Sem evolução'],
-Dominique:[200,'#171717','#c98d68','cacheado','#17100d','',['off','girassol'],'Primavera'],
+Dominique:[200,'#171717','#c98d68','cacheado','#17100d','',[],''],
 Finin:[200,'#eee','#c98d68','curto','#17100d','fino',['off','esquivao'],'Booyah'],
 Saulo:[200,'#e5bd19','#b77b55','cacheado','#17100d','oculos barba',['off','muralha'],'Paredão'],
 Samuel:[200,'#171717','#edc39e','lado','#17100d','oculos',['off','trai'],'Galetão'],
@@ -284,7 +284,7 @@ case'trai':say('MORREU?...',f.x,f.y-100,'#aaa');f.hp+=30;f.sh+=30;f.boost=8;brea
 case'tiro':shot(f,o,'tiro',40,1100,{both:1,a:R()<.9?0:.3});G.shake=.25;break;
 case'reflexo':f.ref=5;break;
 case'ult':for(let i=-3;i<=3;i++)shot(f,o,U[f.n][1],7,520,{a:i*.14,stun:f.n=='Dominique'?.6:0});say(U[f.n][0]+'!',f.x,f.y-135,'#fd3');ring(f.x,f.y-40);G.shake=.3;break;case'rejeita':f.wall=3;say('NEGADO!',f.x,f.y-100,'#f44')}}
-function trans(f){if(!f||f.trans||!G)return;f.trans=1;if(f.n!='Carioca'){f.sk.push('ult');f.me&&btn('ult')}ring(f.x,f.y-40);let n=f.n=='Samuel'?30:20;f.max+=n;f.hp+=n;f.sh+=n;say(f.c[7]+'!',f.x,f.y-130,'#f55');G.shake=.5;sfx('trans');if(f.n=='Samuel')f.gal=2}
+function trans(f){if(!f||f.trans||!G||!f.c[7])return;f.trans=1;if(f.n!='Carioca'){f.sk.push('ult');f.me&&btn('ult')}ring(f.x,f.y-40);let n=f.n=='Samuel'?30:20;f.max+=n;f.hp+=n;f.sh+=n;say(f.c[7]+'!',f.x,f.y-130,'#f55');G.shake=.5;sfx('trans');if(f.n=='Samuel')f.gal=2}
 /* luta */
 const maps={IFCE:['#8fd0f0','#32a041'],Pátio:['#8fd0f0','#32a041'],Laboratório:['#263b56','#243a52'],Corredor:['#6b7890','#48546a'],'Sala de aula':['#8b9aa9','#45566b'],Quadra:['#87b7d8','#287b50'],Piscina:['#7ecbff','#2a8fd8'],'Mata-Galinha':['#f0a860','#8a5a2b'],Favela:['#3b2a55','#555'],Rua:['#c5b4a1','#555'],Praia:['#ffc58a','#e8cf8a'],'Arena Final':['#161322','#4a2537'],'Acesso IFCE':['#f0a76c','#555'],'Mata-Galinha à noite':['#121a35','#44334a']};
 function box(x,y,w,h,c){X.fillStyle=c;X.fillRect(x,y,w,h)}
@@ -352,10 +352,10 @@ function render(){X.save();if(G.shake>0){G.shake-=.016;X.translate(R()*10-5,R()*
 for(let b of B)if(b.k=='tiro'){X.shadowColor='#fa0';X.shadowBlur=25;line('#f80',10,[b.x-b.vx*.08,b.y-b.vy*.08,b.x,b.y]);line('#fff',4,[b.x-b.vx*.05,b.y-b.vy*.05,b.x,b.y]);X.shadowBlur=0}else txt(b.k,b.x,b.y-(b.vis||0),b.k=='•'?20:28,'#fd3');
 T.forEach(t=>txt(t.t,t.x,t.y,t.t.length>30?14:17,t.col));
 F.slice(0,2).forEach((f,i)=>{let x=i?490:20;box(x,12,290,14,'#000a');box(x,12,290*Math.max(0,f.hp)/f.max,14,'#e33');box(x,30,290,8,'#000a');box(x,30,290*Math.max(0,f.sh)/f.max,8,'#3bf');txt(f.n+' '+Math.max(0,Math.ceil(f.hp)),x+145,53,14)});X.restore()}
-function hud(){let f=F[0];[...$('#btns').children].forEach(b=>{let k=b.dataset.k,c=f.cd[k];b.textContent=k=='t'?(f.trans?'Evoluído':'⚡ Evoluir'):S[k][0]+(c>.6?' '+Math.ceil(c):'');b.style.opacity=(k=='t'?f.trans:c>0)?.45:1})}
+function hud(){let f=F[0];[...$('#btns').children].forEach(b=>{let k=b.dataset.k,c=f.cd[k];b.textContent=k=='t'?(f.trans?'Evoluído':'⚡ Evoluir'):(k=='soco'&&f.n=='Dominique'?'👜 Bolsada':S[k][0])+(c>.6?' '+Math.ceil(c):'');b.style.opacity=(k=='t'?f.trans:c>0)?.45:1})}
 function btn(k){let e=document.createElement('button');e.dataset.k=k;e.onpointerdown=()=>k=='t'?trans(F[0]):use(F[0],k);$('#btns').append(e)}
 function fight(me,en,map,diff,done,mid){let a=mk(me,150,1),b=mk(en,650,0,en=='Danilo Nobre'?1.1:1);a.foe=b;b.foe=a;F=[a,b];B=[];T=[];G={map,diff,done,shake:0,hit:0,mid};$('#pad').hidden=false;$('#c').onpointerdown=()=>{if(G&&G.say){G.say.shift();if(!G.say.length)G.say=0}};
-$('#ui').innerHTML='';$('#game').hidden=false;$('#btns').innerHTML='';[...a.sk,'t'].forEach(btn);
+$('#ui').innerHTML='';$('#game').hidden=false;$('#btns').innerHTML='';[...a.sk,...(a.c[7]?['t']:[])].forEach(btn);
 let last=performance.now(),id=++run;(function loop(n){if(id!=run)return;let d=Math.min(.033,(n-last)/1000||0);last=n;if(G.mid&&b.hp<b.max/2){G.say=[...G.mid];G.mid=0}if(G.say){render();bubble(G.say[0]);return requestAnimationFrame(loop)}step(d);render();hud();
 if(a.hp<=0||b.hp<=0){run++;let win=a.hp>0;if(win){save.xp+=50*diff;ach('v1');if(diff==3)ach('dif');if(!G.hit)ach('int');if(b.gal!=null)ach('gal');if(b.n=='Danilo Nobre')ach('dan');if(lvl()>=10)ach('n10');if(a.hp<10)ach('fio');if(diff==3&&a.n=='Capudão')ach('cap')}put();sfx(win?'win':'lose');let g=run;setTimeout(()=>run==g&&done(win),900);txt(win?'VITÓRIA!':'DERROTA',400,230,70,win?'#5f5':'#f55');return}requestAnimationFrame(loop)})(last)}
 /* telas */
@@ -455,5 +455,5 @@ joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);mv(e)};joy.onpointermov
 $('#quit').onclick=menu;menu();
 </script><script src="js/historia.js?v=8"></script>
 <script src="js/melhorias.js?v=11"></script><script src="js/carioca.js?v=7"></script>
-<script src="js/atualizacao.js?v=5"></script><script src="js/silas.js?v=1"></script><script src="js/pedrin.js?v=2"></script>
+<script src="js/atualizacao.js?v=6"></script><script src="js/silas.js?v=1"></script><script src="js/pedrin.js?v=2"></script><script src="js/dominique.js?v=1"></script>
 </body></html>

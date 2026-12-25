@@ -65,7 +65,7 @@ pick=function(go,hist){
   img.onerror=()=>{img.onerror=null;img.src='assets/personagens/'+arq};
   const f=FICHA[n];
   img.src='assets/personagens/'+arq.replace('.webp','_frente.webp')+'?v=3';img.alt=n;
-  q('.dados').innerHTML=`<h2>${n}</h2>${f?`<p><b>Função:</b> ${f[0]}<br><b>Estilo:</b> ${f[1]}<br><b>Personalidade:</b> ${f[2]}</p>`:''}<p>Evolução: ${C[n][7]} · Especial: ${U[n][0]} ${U[n][1]}</p><ul>${C[n][6].map(k=>`<li><b>${S[k][0]}</b>: ${S[k][2]} (recarga ${S[k][1]}s)</li>`).join('')}</ul>`;
+  q('.dados').innerHTML=`<h2>${n}</h2>${f?`<p><b>Função:</b> ${f[0]}<br><b>Estilo:</b> ${f[1]}<br><b>Personalidade:</b> ${f[2]}</p>`:''}<p>${C[n][7]?`Evolução: ${C[n][7]} · Especial: ${U[n][0]} ${U[n][1]}`:'Arma: bolsa 👜 · Sem evolução'}</p><ul>${(n=='Dominique'?['soco','esq']:C[n][6]).map(k=>`<li><b>${n=='Dominique'&&k=='soco'?'Bolsada':S[k][0]}</b>: ${n=='Dominique'?(k=='soco'?'bate com a bolsa':'desvia do golpe'):S[k][2]} (recarga ${S[k][1]}s)</li>`).join('')}</ul>`;
   const x=q('.dados');let z=15;x.style.fontSize=z+'px';while(x.scrollHeight>x.clientHeight&&z>10)x.style.fontSize=--z+'px';
  q('.ok').textContent='Lutar com '+n;
   q('.car-pe span').textContent=(atual+1)+' / '+nomes.length;
