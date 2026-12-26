@@ -65,7 +65,7 @@ pick=function(go,hist){
   img.onerror=()=>{img.onerror=null;img.src='assets/personagens/'+arq};
   const f=FICHA[n];
   img.src='assets/personagens/'+arq.replace('.webp','_frente.webp')+'?v=3';img.alt=n;
-  q('.dados').innerHTML=`<h2>${n}</h2>${f?`<p><b>Função:</b> ${f[0]}<br><b>Estilo:</b> ${f[1]}<br><b>Personalidade:</b> ${f[2]}</p>`:''}<p>${C[n][7]?`Evolução: ${C[n][7]} · Especial: ${U[n][0]} ${U[n][1]}`:'Arma: bolsa 👜 · Sem evolução'}</p><ul>${(n=='Dominique'?['soco','esq']:C[n][6]).map(k=>`<li><b>${n=='Dominique'&&k=='soco'?'Bolsada':S[k][0]}</b>: ${n=='Dominique'?(k=='soco'?'bate com a bolsa':'desvia do golpe'):S[k][2]} (recarga ${S[k][1]}s)</li>`).join('')}</ul>`;
+  q('.dados').innerHTML=`<h2>${n}</h2>${f?`<p><b>Função:</b> ${f[0]}<br><b>Estilo:</b> ${f[1]}<br><b>Personalidade:</b> ${f[2]}</p>`:''}<p>${C[n][7]?`Evolução: ${C[n][7]} · Especial: ${U[n][0]} ${U[n][1]}`:n=='Dominique'?'Arma: bolsa 👜 · Sem evolução':'Arma: revólver dourado · Sem evolução'}</p><ul>${(n=='Dominique'?['soco','esq']:n=='Tiro Certo'?['chute',...C[n][6]]:C[n][6]).map(k=>`<li><b>${n=='Dominique'&&k=='soco'?'Bolsada':S[k][0]}</b>: ${n=='Dominique'?(k=='soco'?'bate com a bolsa':'desvia do golpe'):S[k][2]} (recarga ${S[k][1]}s)</li>`).join('')}</ul>`;
   const x=q('.dados');let z=15;x.style.fontSize=z+'px';while(x.scrollHeight>x.clientHeight&&z>10)x.style.fontSize=--z+'px';
  q('.ok').textContent='Lutar com '+n;
   q('.car-pe span').textContent=(atual+1)+' / '+nomes.length;
@@ -100,7 +100,7 @@ step=function(d){
  if(b.hp<=0||b.stun>0)return;
  for(const k in b.cd)b.cd[k]-=d*n*.08; // recarrega mais rápido
  const dist=Math.hypot(eu.x-b.x,eu.y-b.y),pode=k=>b.sk.includes(k)&&!(b.cd[k]>0),chance=r=>Math.random()<d*r*n;
- if(dist<75&&pode('soco')&&chance(1.2))use(b,'soco');
+ for(const k of['soco','chute'])if(dist<75&&pode(k)&&chance(1.2))use(b,k);
  if(pode('esq')&&B.some(t=>t.f!=b&&Math.hypot(t.x-b.x,t.y-b.y+40)<90)&&chance(1.5))use(b,'esq');
  if(b.hp<b.max*.5){for(const k of['cura','trai'])if(pode(k)&&chance(2))use(b,k);if(n>=2)trans(b)}
  if(dist>140){const tiros=b.sk.filter(k=>['ak','bola','corte','sec','rima','basquete','textao','biblia','girassol','meleca','tiro','ult'].includes(k)&&pode(k));if(tiros.length&&chance(.35))use(b,tiros[Math.random()*tiros.length|0])}
